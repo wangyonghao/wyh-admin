@@ -46,6 +46,10 @@
     </dependency>
     <dependency>
       <groupId>top.wyhao</groupId>
+      <artifactId>cmn-workflow-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>top.wyhao</groupId>
       <artifactId>cmn-fastexcel</artifactId>
     </dependency>
     <dependency>

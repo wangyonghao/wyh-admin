@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>top.wyhao</groupId>
+        <artifactId>commons</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>cmn-workflow</artifactId>
+    <packaging>pom</packaging>
+    <name>${project.artifactId}</name>
+    <description>审批流：Warm-Flow 内核封装（core）与 Web/设计器（web）</description>
+
+    <modules>
+        <module>cmn-workflow-core</module>
+        <module>cmn-workflow-web</module>
+    </modules>
+</project>

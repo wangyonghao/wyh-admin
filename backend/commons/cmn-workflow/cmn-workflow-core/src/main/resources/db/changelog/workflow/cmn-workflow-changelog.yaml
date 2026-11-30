@@ -1,0 +1,5 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/workflow/001-warm-flow-1.8.9.sql
+  - include:
+      file: db/changelog/workflow/002-cmn-workflow.sql

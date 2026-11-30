@@ -29,6 +29,7 @@
         <module>cmn-storage</module>
         <module>cmn-job</module>
         <module>cmn-tenant</module>
+        <module>cmn-workflow</module>
     </modules>
 
     <dependencies>
