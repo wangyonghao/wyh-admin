@@ -1,6 +1,7 @@
 # cmn-workflow 设计文档（v0.2）
 
 日期：2026-11-26
+变更：数据库版本管理由 Flyway 改为 Liquibase。
 
 ## 1. 范围
 
