@@ -44,6 +44,17 @@ public class Membership {
         return membership;
     }
 
+    public static Membership partTimeDepartment(Long userId, Long departmentId) {
+        return of(userId, MembershipScopeType.DEPARTMENT, departmentId);
+    }
+
+    public static Membership invitedDepartment(Long userId, Long departmentId, boolean primary) {
+        Membership membership = of(userId, MembershipScopeType.DEPARTMENT, departmentId);
+        membership.setIsPrimary(primary);
+        membership.setStatus(MembershipStatus.INVITED.getValue());
+        return membership;
+    }
+
     public static Membership role(Long userId, Long roleId) {
         return of(userId, MembershipScopeType.ROLE, roleId);
     }

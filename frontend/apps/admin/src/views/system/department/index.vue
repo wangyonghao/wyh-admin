@@ -1,257 +1,303 @@
 <script setup lang="ts">
-import type { VxeTableGridOptions } from '#/components/ui-patterns/vxe-table';
-import type { DepartmentResult } from '#/api/system/department';
+import type {
+  DepartmentDeactivateBlockers,
+  DepartmentResult,
+} from '#/api/system/department';
 
-import { nextTick, ref, watch } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
-import { Page } from '@vben/common-ui';
+import { ColPage } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
-import { $t } from '@vben/locales';
 
-import { useDebounceFn } from '@vueuse/core';
-
-import { useVbenVxeGrid } from '#/components/ui-patterns/vxe-table';
 import { departmentApi } from '#/api/system/department';
-import { useDownload } from '#/hooks/app/useDownload';
-import { useUserStore } from '#/store/user';
 import { Badge } from '#/ui/badge';
 import { Button } from '#/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '#/ui/tabs';
 import {
   ConfirmAction,
   type ConfirmActionExpose,
 } from '#/ui-patterns/confirm-action';
-import { FilterInput } from '#/ui-patterns/filter-input';
-import { ToolbarActions } from '#/ui-patterns/toolbar-actions';
-
-import EditModal from './department-drawer.vue';
 import { toast } from '#/ui-patterns/toast';
 
+import DeactivateBlockers from './deactivate-blockers.vue';
+import DepartmentMembers from './department-members.vue';
+import DepartmentTreePanel from './department-tree-panel.vue';
+import EditModal from './department-drawer.vue';
+
 const keyword = ref('');
+const nodes = ref<DepartmentResult[]>([]);
+const selectedId = ref<string>();
+const detail = ref<DepartmentResult>();
+const loading = ref(false);
+const blockers = ref<DepartmentDeactivateBlockers | null>(null);
 const confirmAction = ref<ConfirmActionExpose | null>(null);
-const userStore = useUserStore();
-const expanded = ref(true);
 const editModalVisible = ref(false);
 const editModalData = ref<DepartmentResult | undefined>(undefined);
+const activeTab = ref('members');
 
-function presentTree(nodes: DepartmentResult[]): DepartmentResult[] {
-  return nodes.map((node) => ({
-    ...node,
-    children: node.children?.length ? presentTree(node.children) : undefined,
-  })) as DepartmentResult[];
-}
-
-const [Grid, gridApi] = useVbenVxeGrid({
-  showSearchForm: false,
-  gridOptions: {
-    columns: [
-      {
-        field: 'name',
-        title: $t('system.dept.name'),
-        treeNode: true,
-        align: 'left',
-        minWidth: 240,
-      },
-      {
-        field: 'code',
-        title: $t('system.dept.code'),
-        align: 'left',
-        width: 140,
-      },
-      {
-        field: 'status',
-        title: $t('system.dept.status'),
-        width: 100,
-        slots: { default: 'status' },
-      },
-      {
-        field: 'description',
-        title: $t('system.dept.description'),
-        align: 'left',
-        minWidth: 160,
-      },
-      {
-        field: 'action',
-        title: $t('pages.common.operation'),
-        width: 120,
-        fixed: 'right',
-        slots: { default: 'action' },
-      },
-    ],
-    height: 'auto',
-    keepSource: true,
-    pagerConfig: { enabled: false },
-    rowConfig: { keyField: 'id' },
-    treeConfig: {
-      childrenField: 'children',
-      expandAll: true,
-      rowField: 'id',
-    },
-    toolbarConfig: {
-      custom: true,
-      refresh: true,
-      zoom: true,
-    },
-    proxyConfig: {
-      ajax: {
-        query: async () => {
-          const res = await departmentApi.tree({
-            keyword: keyword.value.trim() || undefined,
-          });
-          const records = presentTree(res ?? []);
-          return { records, total: records.length };
-        },
-        querySuccess: async () => {
-          expanded.value = true;
-          await nextTick();
-          gridApi.grid?.setAllTreeExpand?.(true);
-        },
-      },
-    },
-  } as VxeTableGridOptions<DepartmentResult>,
+const children = computed(() => {
+  const node = findNode(nodes.value, selectedId.value);
+  return node?.children ?? [];
 });
 
-const reload = useDebounceFn(() => {
-  gridApi.reload();
-}, 300);
-
-watch(keyword, () => {
-  reload();
-});
-
-function toggleExpand() {
-  expanded.value = !expanded.value;
-  gridApi.grid?.setAllTreeExpand?.(expanded.value);
+function findNode(
+  list: DepartmentResult[],
+  id?: string,
+): DepartmentResult | undefined {
+  if (!id) return undefined;
+  for (const node of list) {
+    if (node.id === id) return node;
+    const found = findNode(node.children ?? [], id);
+    if (found) return found;
+  }
+  return undefined;
 }
 
-function handleEdit(record: DepartmentResult) {
-  editModalData.value = record;
-  editModalVisible.value = true;
-}
-
-function handleAdd() {
-  editModalData.value = undefined;
-  editModalVisible.value = true;
-}
-
-async function handleDelete(row: DepartmentResult) {
-  const ok = await confirmAction.value?.ask({
-    title: $t('system.dept.deleteTitle'),
-    description: $t('ui.actionMessage.deleteConfirm', [row.name]),
-    confirmText: $t('common.confirm'),
-    cancelText: $t('common.cancel'),
-    tone: 'destructive',
-  });
-  if (!ok) return;
+async function loadTree(preferId?: string) {
+  loading.value = true;
   try {
-    await departmentApi.delete(row.id);
-    toast.success($t('pages.common.deleteSuccess'));
-    await gridApi.query();
+    nodes.value = (await departmentApi.tree({})) ?? [];
+    const nextId =
+      preferId && findNode(nodes.value, preferId)
+        ? preferId
+        : selectedId.value && findNode(nodes.value, selectedId.value)
+          ? selectedId.value
+          : nodes.value[0]?.id;
+    if (nextId) {
+      await selectDepartment(nextId);
+    } else {
+      selectedId.value = undefined;
+      detail.value = undefined;
+      blockers.value = null;
+    }
   } catch (error) {
-    console.error('Failed to delete dept:', error);
+    console.error(error);
+    toast.error('加载部门失败');
+  } finally {
+    loading.value = false;
   }
 }
 
-function handleExport() {
-  useDownload(() =>
-    departmentApi.export({ keyword: keyword.value.trim() || undefined }),
-  );
+async function selectDepartment(id: string) {
+  selectedId.value = id;
+  blockers.value = null;
+  try {
+    detail.value = await departmentApi.get(id);
+  } catch (error) {
+    console.error(error);
+    detail.value = findNode(nodes.value, id);
+  }
 }
+
+function handleAdd(parent?: DepartmentResult) {
+  editModalData.value = parent
+    ? ({ parentId: parent.id } as DepartmentResult)
+    : undefined;
+  editModalVisible.value = true;
+}
+
+function handleEdit() {
+  if (!detail.value) return;
+  editModalData.value = detail.value;
+  editModalVisible.value = true;
+}
+
+function handleMove() {
+  if (!detail.value) return;
+  editModalData.value = detail.value;
+  editModalVisible.value = true;
+  activeTab.value = 'children';
+}
+
+async function handleDeactivate() {
+  if (!detail.value) return;
+  try {
+    const check = await departmentApi.deactivateCheck(detail.value.id);
+    if (!check.canDeactivate) {
+      blockers.value = check;
+      return;
+    }
+    const ok = await confirmAction.value?.ask({
+      title: '停用部门',
+      description: `确定停用「${detail.value.name}」？`,
+      tone: 'destructive',
+    });
+    if (!ok) return;
+    await departmentApi.deactivate(detail.value.id);
+    toast.success('已停用');
+    blockers.value = null;
+    await loadTree(detail.value.id);
+  } catch (error) {
+    console.error(error);
+    toast.error('停用失败');
+  }
+}
+
+onMounted(() => {
+  void loadTree();
+});
 </script>
 
 <template>
-  <Page auto-content-height>
+  <ColPage
+    auto-content-height
+    :left-width="22"
+    :left-min-width="16"
+    :left-max-width="36"
+    :right-width="78"
+    resizable
+    split-line
+    split-handle
+    content-class="p-0"
+  >
     <ConfirmAction ref="confirmAction" />
-    <Grid>
-      <template #toolbar-actions>
-        <FilterInput
-          v-model="keyword"
-          class="w-64"
-          :placeholder="$t('system.dept.name')"
+    <template #left>
+      <DepartmentTreePanel
+        v-model:keyword="keyword"
+        :nodes="nodes"
+        :selected-id="selectedId"
+        @create="handleAdd()"
+        @select="selectDepartment"
+      />
+    </template>
+
+    <div class="flex h-full min-h-0 flex-col bg-background p-4">
+      <template v-if="detail">
+        <header class="mb-4 flex flex-wrap items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="truncate text-xl font-semibold">{{ detail.name }}</h1>
+              <Badge :variant="detail.status === 1 ? 'success' : 'secondary'">
+                {{ detail.status === 1 ? '启用' : '停用' }}
+              </Badge>
+            </div>
+            <p class="mt-1 text-sm text-muted-foreground">
+              {{ detail.path || detail.name }}
+            </p>
+            <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+              <span>编码 {{ detail.code || '—' }}</span>
+              <span>
+                {{ detail.directMemberCount ?? 0 }} 人直属，含下级共
+                {{ detail.totalMemberCount ?? 0 }} 人
+              </span>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <Button type="button" variant="secondary" @click="handleEdit">
+              <IconifyIcon icon="lucide:pencil" class="mr-1 size-4" />
+              编辑
+            </Button>
+            <Button type="button" variant="secondary" @click="handleMove">
+              <IconifyIcon icon="lucide:folder-input" class="mr-1 size-4" />
+              移动
+            </Button>
+            <Button
+              v-if="detail.status === 1"
+              type="button"
+              variant="secondary"
+              @click="handleDeactivate"
+            >
+              停用
+            </Button>
+          </div>
+        </header>
+
+        <DeactivateBlockers
+          v-if="blockers && !blockers.canDeactivate"
+          class="mb-4"
+          :blockers="blockers"
+          @adjust="activeTab = 'members'"
+          @move="handleMove"
         />
-      </template>
-      <template #toolbar-tools>
-        <ToolbarActions>
-          <span v-access:code="['system:dept:create']">
-            <Button
-              type="button"
-              variant="secondary"
-              @click="handleAdd"
-            >
-              <IconifyIcon
-                icon="lucide:plus"
-                class="mr-1 size-4"
-              />
-              {{ $t('pages.common.add') }}
-            </Button>
-          </span>
-          <span v-access:code="['system:dept:export']">
-            <Button
-              type="button"
-              variant="secondary"
-              @click="handleExport"
-            >
-              <IconifyIcon
-                icon="lucide:download"
-                class="mr-1 size-4"
-              />
-              {{ $t('pages.common.export') }}
-            </Button>
-          </span>
-          <Button
-            type="button"
-            variant="secondary"
-            @click="toggleExpand"
-          >
-            <IconifyIcon
-              :icon="expanded ? 'lucide:chevrons-up' : 'lucide:chevrons-down'"
-              class="mr-1 size-4"
+
+        <Tabs v-model="activeTab" class="flex min-h-0 flex-1 flex-col">
+          <TabsList class="w-fit">
+            <TabsTrigger value="members">成员</TabsTrigger>
+            <TabsTrigger value="children">
+              下级部门
+              <span
+                v-if="(detail.childCount ?? children.length) > 0"
+                class="ml-1 text-muted-foreground"
+              >
+                {{ detail.childCount ?? children.length }}
+              </span>
+            </TabsTrigger>
+            <TabsTrigger value="logs">操作记录</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="members" class="mt-3 min-h-0 flex-1">
+            <DepartmentMembers
+              :department="detail"
+              @changed="loadTree(detail.id)"
             />
-            {{
-              expanded ? $t('pages.common.collapse') : $t('pages.common.expand')
-            }}
-          </Button>
-        </ToolbarActions>
+          </TabsContent>
+
+          <TabsContent value="children" class="mt-3 min-h-0 flex-1">
+            <div class="mb-3 flex justify-end">
+              <Button type="button" variant="secondary" @click="handleAdd(detail)">
+                <IconifyIcon icon="lucide:plus" class="mr-1 size-4" />
+                新增下级
+              </Button>
+            </div>
+            <div class="overflow-auto rounded-md border border-border">
+              <table class="w-full text-sm">
+                <thead class="bg-muted/50 text-left text-muted-foreground">
+                  <tr>
+                    <th class="px-3 py-2 font-medium">名称</th>
+                    <th class="px-3 py-2 font-medium">编码</th>
+                    <th class="px-3 py-2 font-medium">人数</th>
+                    <th class="px-3 py-2 font-medium">状态</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="child in children"
+                    :key="child.id"
+                    class="cursor-pointer border-t border-border hover:bg-accent/40"
+                    @click="selectDepartment(child.id)"
+                  >
+                    <td class="px-3 py-2">{{ child.name }}</td>
+                    <td class="px-3 py-2">{{ child.code || '—' }}</td>
+                    <td class="px-3 py-2">
+                      {{ child.totalMemberCount ?? 0 }}
+                    </td>
+                    <td class="px-3 py-2">
+                      {{ child.status === 1 ? '启用' : '停用' }}
+                    </td>
+                  </tr>
+                  <tr v-if="children.length === 0">
+                    <td
+                      class="px-3 py-10 text-center text-muted-foreground"
+                      colspan="4"
+                    >
+                      暂无下级部门
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="logs" class="mt-3">
+            <p class="py-10 text-center text-sm text-muted-foreground">
+              操作记录暂未开通
+            </p>
+          </TabsContent>
+        </Tabs>
       </template>
-      <template #status="{ row }">
-        <Badge :variant="row.status === 1 ? 'success' : 'destructive'">
-          {{ row.status === 1 ? $t('common.enabled') : $t('common.disabled') }}
-        </Badge>
-      </template>
-      <template #action="{ row }">
-        <div class="flex items-center justify-center gap-2">
-          <Button
-            v-if="userStore.hasPermission('system:dept:update')"
-            type="button"
-            variant="ghost"
-            size="icon"
-            @click="handleEdit(row)"
-          >
-            <IconifyIcon
-              icon="lucide:pencil"
-              class="size-4"
-            />
-          </Button>
-          <Button
-            v-if="userStore.hasPermission('system:dept:delete')"
-            type="button"
-            variant="ghost"
-            size="icon"
-            class="text-destructive"
-            @click="handleDelete(row)"
-          >
-            <IconifyIcon
-              icon="lucide:trash-2"
-              class="size-4"
-            />
-          </Button>
-        </div>
-      </template>
-    </Grid>
+
+      <div
+        v-else
+        class="flex flex-1 items-center justify-center text-sm text-muted-foreground"
+      >
+        {{ loading ? '加载中…' : '选择左侧部门查看详情' }}
+      </div>
+    </div>
 
     <EditModal
       v-model:visible="editModalVisible"
       :data="editModalData"
-      @success="gridApi.query()"
+      @success="loadTree(selectedId)"
     />
-  </Page>
+  </ColPage>
 </template>

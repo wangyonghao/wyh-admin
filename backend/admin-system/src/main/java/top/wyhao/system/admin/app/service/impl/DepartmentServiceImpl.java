@@ -1,6 +1,7 @@
 
 package top.wyhao.system.admin.app.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.ObjectUtil;
 import jakarta.servlet.http.HttpServletResponse;
@@ -11,14 +12,17 @@ import top.wyhao.cmn.core.constant.StringConstants;
 import top.wyhao.cmn.core.enums.StatusEnum;
 import top.wyhao.cmn.core.util.TreeUtils;
 import top.wyhao.system.admin.domain.gateway.UserRepository;
+import top.wyhao.system.admin.app.dto.DepartmentDeactivateBlockers;
 import top.wyhao.system.admin.app.dto.DepartmentQuery;
 import top.wyhao.system.admin.app.dto.DepartmentRequest;
 import top.wyhao.system.admin.app.dto.DepartmentResult;
 import top.wyhao.system.admin.app.assembler.DepartmentAssembler;
 import top.wyhao.system.admin.app.service.DepartmentService;
+import top.wyhao.system.admin.app.service.MembershipService;
 import top.wyhao.system.admin.domain.exception.DepartmentException;
 import top.wyhao.system.admin.domain.gateway.DepartmentRepository;
 import top.wyhao.system.admin.domain.model.Department;
+import top.wyhao.system.admin.domain.model.Membership;
 import top.wyhao.system.admin.domain.gateway.RoleDepartmentRepository;
 import top.wyhao.starter.excel.util.ExcelUtils;
 import top.wyhao.tenant.client.TenantApi;
@@ -26,12 +30,15 @@ import top.wyhao.tenant.client.TenantBO;
 import top.wyhao.tenant.config.TenantProperties;
 import top.wyhao.tenant.context.TenantContextHolder;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * 部门业务实现
@@ -46,6 +53,7 @@ public class DepartmentServiceImpl implements DepartmentService {
     private final UserRepository userRepository;
     private final DepartmentRepository departmentRepository;
     private final DepartmentAssembler departmentAssembler;
+    private final MembershipService membershipService;
     private final TenantApi tenantApi;
     private final TenantProperties tenantProperties;
 
@@ -55,40 +63,65 @@ public class DepartmentServiceImpl implements DepartmentService {
     @Override
     public List<DepartmentResult> list(DepartmentQuery query) {
         List<Department> entityList = departmentRepository.listByQuery(query);
-        return departmentAssembler.toResultList(entityList);
+        List<DepartmentResult> results = departmentAssembler.toResultList(entityList);
+        enrichCounts(results, entityList);
+        return results;
     }
 
     @Override
     public List<DepartmentResult> tree(DepartmentQuery query) {
         List<DepartmentResult> list = this.list(query);
         labelOrganizationRoots(list);
-        return TreeUtils.flatToTree(list,
+        List<DepartmentResult> tree = TreeUtils.flatToTree(list,
                 DepartmentResult::getId,
                 DepartmentResult::getParentId,
                 DepartmentResult::getChildren,
-                (item, children) -> new DepartmentResult(
-                        item.getId(),
-                        item.getName(),
-                        item.getCode(),
-                        item.getType(),
-                        item.getParentId(),
-                        item.getSort(),
-                        item.getIsBuiltin(),
-                        item.getDescription(),
-                        item.getStatus(),
-                        item.getDisabled(),
-                        children
-                ));
+                DepartmentResult::setChildren);
+        aggregateTreeCounts(tree);
+        return tree;
     }
 
     @Override
     public DepartmentResult get(Long id) {
-        Department entity = departmentRepository.findById(id);
+        Department entity = this.require(id);
+        List<Department> all = departmentRepository.listByQuery(null);
         DepartmentResult result = departmentAssembler.toResult(entity);
-        if (entity != null && result != null && isOrganizationRoot(entity.getParentId())) {
+        enrichCounts(List.of(result), all);
+        if (isOrganizationRoot(entity.getParentId())) {
             result.setName(organizationRootName());
         }
+        result.setPath(buildPath(entity, all));
+        long directChildren = all.stream().filter(d -> Objects.equals(d.getParentId(), id)).count();
+        result.setChildCount(directChildren);
+        result.setTotalMemberCount(countMembers(collectSelfAndDescendants(id, all)));
         return result;
+    }
+
+    @Override
+    public DepartmentDeactivateBlockers deactivateCheck(Long id) {
+        Department department = this.require(id);
+        List<Department> all = departmentRepository.listByQuery(null);
+        long childCount = all.stream().filter(d -> Objects.equals(d.getParentId(), id)).count();
+        long directMembers = countMembers(Set.of(id));
+        DepartmentDeactivateBlockers blockers = new DepartmentDeactivateBlockers();
+        blockers.setDepartmentName(department.getName());
+        blockers.setChildCount(childCount);
+        blockers.setDirectMemberCount(directMembers);
+        blockers.setCanDeactivate(childCount == 0 && directMembers == 0
+                && !Boolean.TRUE.equals(department.getIsBuiltin()));
+        return blockers;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deactivate(Long id) {
+        DepartmentDeactivateBlockers blockers = deactivateCheck(id);
+        if (!blockers.isCanDeactivate()) {
+            throw DepartmentException.deactivateBlocked(blockers.getDepartmentName());
+        }
+        Department department = this.require(id);
+        department.setStatus(StatusEnum.DISABLE.getValue());
+        departmentRepository.updateById(department);
     }
 
     @Override
@@ -306,6 +339,61 @@ public class DepartmentServiceImpl implements DepartmentService {
     }
 
     /**
+     * 根据上级部门 ID 查询
+     *
+     * @param parentId 上级部门 ID
+     * @return 上级部门信息
+     */
+    private Department getByParentId(Long parentId) {
+        Department parentDepartment = departmentRepository.findById(parentId);
+        if (parentDepartment == null) {
+            throw DepartmentException.parentNotFound();
+        }
+        return parentDepartment;
+    }
+
+    private void enrichCounts(List<DepartmentResult> results, List<Department> all) {
+        if (CollUtil.isEmpty(results)) {
+            return;
+        }
+        Map<Long, Long> direct = new HashMap<>();
+        for (Department department : all) {
+            direct.put(department.getId(), 0L);
+        }
+        Set<Long> allIds = direct.keySet();
+        Set<Long> coveredUsers = new HashSet<>();
+        for (Membership membership : membershipService.listDepartmentMemberships(allIds)) {
+            direct.merge(membership.getScopeId(), 1L, Long::sum);
+            coveredUsers.add(membership.getUserId());
+        }
+        for (var user : userRepository.listByDepartmentIds(allIds)) {
+            if (!coveredUsers.contains(user.getId())) {
+                direct.merge(user.getDepartmentId(), 1L, Long::sum);
+            }
+        }
+        Map<Long, Long> childCount = new HashMap<>();
+        for (Department department : all) {
+            if (department.getParentId() != null) {
+                childCount.merge(department.getParentId(), 1L, Long::sum);
+            }
+        }
+        Map<Long, Department> byId = new HashMap<>();
+        for (Department department : all) {
+            byId.put(department.getId(), department);
+        }
+        for (DepartmentResult result : results) {
+            long directMembers = direct.getOrDefault(result.getId(), 0L);
+            result.setDirectMemberCount(directMembers);
+            result.setTotalMemberCount(directMembers);
+            result.setChildCount(childCount.getOrDefault(result.getId(), 0L));
+            Department entity = byId.get(result.getId());
+            if (entity != null) {
+                result.setPath(buildPath(entity, all));
+            }
+        }
+    }
+
+    /**
      * 组织根部门在库里是创建时写入的名称。树上按当前企业名展示，平台默认租户展示「管理平台」。
      */
     private void labelOrganizationRoots(List<DepartmentResult> nodes) {
@@ -337,17 +425,69 @@ public class DepartmentServiceImpl implements DepartmentService {
         return parentId == null || parentId == 0L;
     }
 
-    /**
-     * 根据上级部门 ID 查询
-     *
-     * @param parentId 上级部门 ID
-     * @return 上级部门信息
-     */
-    private Department getByParentId(Long parentId) {
-        Department parentDepartment = departmentRepository.findById(parentId);
-        if (parentDepartment == null) {
-            throw DepartmentException.parentNotFound();
+    private void aggregateTreeCounts(List<DepartmentResult> nodes) {
+        if (nodes == null) {
+            return;
         }
-        return parentDepartment;
+        for (DepartmentResult node : nodes) {
+            aggregateTreeCounts(node.getChildren());
+            long total = Optional.ofNullable(node.getDirectMemberCount()).orElse(0L);
+            if (node.getChildren() != null) {
+                for (DepartmentResult child : node.getChildren()) {
+                    total += Optional.ofNullable(child.getTotalMemberCount()).orElse(0L);
+                }
+            }
+            node.setTotalMemberCount(total);
+        }
+    }
+
+    private String buildPath(Department entity, List<Department> all) {
+        Map<Long, Department> byId = new HashMap<>();
+        for (Department department : all) {
+            byId.put(department.getId(), department);
+        }
+        List<String> names = new ArrayList<>();
+        Department current = entity;
+        Set<Long> guard = new HashSet<>();
+        while (current != null && guard.add(current.getId())) {
+            names.add(0, isOrganizationRoot(current.getParentId()) ? organizationRootName() : current.getName());
+            Long parentId = current.getParentId();
+            if (parentId == null || parentId == 0L) {
+                break;
+            }
+            current = byId.get(parentId);
+        }
+        return String.join(" / ", names);
+    }
+
+    private Set<Long> collectSelfAndDescendants(Long id, List<Department> all) {
+        Set<Long> ids = new HashSet<>();
+        ids.add(id);
+        boolean grew;
+        do {
+            grew = false;
+            for (Department department : all) {
+                if (department.getParentId() != null
+                        && ids.contains(department.getParentId())
+                        && ids.add(department.getId())) {
+                    grew = true;
+                }
+            }
+        } while (grew);
+        return ids;
+    }
+
+    private long countMembers(Set<Long> departmentIds) {
+        if (departmentIds.isEmpty()) {
+            return 0L;
+        }
+        Set<Long> userIds = new HashSet<>();
+        for (Membership membership : membershipService.listDepartmentMemberships(departmentIds)) {
+            userIds.add(membership.getUserId());
+        }
+        for (var user : userRepository.listByDepartmentIds(departmentIds)) {
+            userIds.add(user.getId());
+        }
+        return userIds.size();
     }
 }

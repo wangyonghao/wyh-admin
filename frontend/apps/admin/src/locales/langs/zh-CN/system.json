@@ -39,6 +39,15 @@
     "updateTime": "更新时间",
     "updateUserString": "更新人"
   },
+  "dept": {
+    "code": "编码",
+    "description": "描述",
+    "name": "名称",
+    "parentId": "上级部门",
+    "sort": "排序",
+    "status": "状态",
+    "type": "部门类型"
+  },
   "dict": {
     "code": "编码",
     "createTime": "创建时间",

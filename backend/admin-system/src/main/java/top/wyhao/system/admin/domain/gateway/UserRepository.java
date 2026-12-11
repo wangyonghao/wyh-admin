@@ -36,6 +36,10 @@ public interface UserRepository {
 
     List<User> listBriefByIds(List<Long> ids);
 
+    List<User> listByIds(List<Long> ids);
+
+    void clearDepartmentId(Long userId);
+
     void updatePasswordAndExpire(Long id, String encodedPassword, LocalDateTime pwdExpireDate);
 
     void updateAvatar(Long id, Long avatarId);
@@ -45,6 +49,8 @@ public interface UserRepository {
     void updatePassword(Long id, String encodedPassword, LocalDateTime pwdUpdateTime, String passwordHistory);
 
     long countByDepartmentIds(Collection<Long> departmentIds);
+
+    List<User> listByDepartmentIds(Collection<Long> departmentIds);
 
     boolean existsUsername(String username);
 

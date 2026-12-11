@@ -31,6 +31,15 @@
     "updateTime": "Update time",
     "updateUserString": "Update"
   },
+  "dept": {
+    "code": "Code",
+    "description": "Description",
+    "name": "Name",
+    "parentId": "Parent Department",
+    "sort": "Sort",
+    "status": "Status",
+    "type": "Department Type"
+  },
   "dict": {
     "code": "code",
     "createTime": "Create time",

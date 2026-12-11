@@ -4,7 +4,6 @@ import cn.idev.excel.annotation.ExcelIgnoreUnannotated;
 import cn.idev.excel.annotation.ExcelProperty;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -15,7 +14,6 @@ import java.util.List;
  */
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
 @ExcelIgnoreUnannotated
 @Schema(description = "部门响应参数")
 public class DepartmentResult {
@@ -59,6 +57,22 @@ public class DepartmentResult {
     @Schema(description = "是否禁用修改", example = "true")
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean disabled;
+
+    @Schema(description = "完整路径，如 总公司 / 研发部")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String path;
+
+    @Schema(description = "直属成员数（含兼职）")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Long directMemberCount;
+
+    @Schema(description = "含下级成员总数")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Long totalMemberCount;
+
+    @Schema(description = "直接下级部门数")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Long childCount;
 
     @Schema(description = "下级部门", example = "true")
     private List<DepartmentResult> children;

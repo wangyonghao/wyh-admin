@@ -9,12 +9,21 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import top.wyhao.system.admin.app.service.DepartmentMemberService;
 import top.wyhao.system.admin.app.service.DepartmentService;
 import top.wyhao.cmn.core.model.Result;
 import top.wyhao.web.core.model.IdResult;
 import top.wyhao.web.core.model.IdsRequest;
 
 import java.util.List;
+import top.wyhao.system.admin.app.dto.DepartmentDeactivateBlockers;
+import top.wyhao.system.admin.app.dto.DepartmentMemberAddRequest;
+import top.wyhao.system.admin.app.dto.DepartmentMemberAddResult;
+import top.wyhao.system.admin.app.dto.DepartmentMemberAdjustRequest;
+import top.wyhao.system.admin.app.dto.DepartmentMemberRemoveRequest;
+import top.wyhao.system.admin.app.dto.DepartmentMemberResolveItem;
+import top.wyhao.system.admin.app.dto.DepartmentMemberResolveRequest;
+import top.wyhao.system.admin.app.dto.DepartmentMemberResult;
 import top.wyhao.system.admin.app.dto.DepartmentQuery;
 import top.wyhao.system.admin.app.dto.DepartmentRequest;
 import top.wyhao.system.admin.app.dto.DepartmentResult;
@@ -28,6 +37,7 @@ import top.wyhao.system.admin.app.dto.DepartmentResult;
 public class DepartmentController {
 
     private final DepartmentService departmentService;
+    private final DepartmentMemberService departmentMemberService;
 
     /**
      * 查询树列表
@@ -136,5 +146,60 @@ public class DepartmentController {
     @GetMapping("/system/department/dict/tree")
     public List<DepartmentResult> departmentDictTree(@Valid DepartmentQuery query) {
         return departmentService.tree(query);
+    }
+
+    @Operation(summary = "停用前检查")
+    @GetMapping("/system/department/{id}/deactivate-check")
+    public DepartmentDeactivateBlockers deactivateCheck(@PathVariable Long id) {
+        return departmentService.deactivateCheck(id);
+    }
+
+    @Operation(summary = "停用部门")
+    @SaCheckPermission("system:department:update")
+    @PostMapping("/system/department/{id}/deactivate")
+    public void deactivate(@PathVariable Long id) {
+        departmentService.deactivate(id);
+    }
+
+    @Operation(summary = "部门成员列表")
+    @GetMapping("/system/department/{id}/member")
+    public List<DepartmentMemberResult> listMembers(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "false") boolean includeChildren) {
+        return departmentMemberService.listMembers(id, includeChildren);
+    }
+
+    @Operation(summary = "解析待添加成员邮箱")
+    @SaCheckPermission("system:department:update")
+    @PostMapping("/system/department/{id}/member/resolve")
+    public List<DepartmentMemberResolveItem> resolveMembers(
+            @PathVariable Long id, @RequestBody @Valid DepartmentMemberResolveRequest request) {
+        return departmentMemberService.resolveEmails(id, request);
+    }
+
+    @Operation(summary = "添加部门成员")
+    @SaCheckPermission("system:department:update")
+    @PostMapping("/system/department/{id}/member")
+    public DepartmentMemberAddResult addMembers(
+            @PathVariable Long id, @RequestBody @Valid DepartmentMemberAddRequest request) {
+        return departmentMemberService.addMembers(id, request);
+    }
+
+    @Operation(summary = "移除部门成员")
+    @SaCheckPermission("system:department:update")
+    @DeleteMapping("/system/department/{id}/member")
+    public void removeMembers(
+            @PathVariable Long id, @RequestBody @Valid DepartmentMemberRemoveRequest request) {
+        departmentMemberService.removeMembers(id, request);
+    }
+
+    @Operation(summary = "调整成员部门")
+    @SaCheckPermission("system:department:update")
+    @PatchMapping("/system/department/{id}/member/{userId}")
+    public void adjustMember(
+            @PathVariable Long id,
+            @PathVariable Long userId,
+            @RequestBody @Valid DepartmentMemberAdjustRequest request) {
+        departmentMemberService.adjustMember(id, userId, request);
     }
 }

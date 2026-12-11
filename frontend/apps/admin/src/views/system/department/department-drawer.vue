@@ -227,6 +227,10 @@ const [Drawer, drawerApi] = useVbenDrawer({
       await loadDeptOptions();
       if (props.data?.id) {
         await loadDeptDetail(props.data.id);
+      } else if (props.data?.parentId) {
+        await formApi.setValues({
+          parentId: String(props.data.parentId),
+        });
       }
     } catch (error) {
       console.error('Failed to load dept detail:', error);

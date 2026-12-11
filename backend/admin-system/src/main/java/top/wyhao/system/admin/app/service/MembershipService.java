@@ -14,6 +14,15 @@ public interface MembershipService {
 
     void replacePrimaryDepartments(List<long[]> userDepartmentPairs);
 
+    /**
+     * 将用户加入部门；primary=true 时设为主部门并保留其他兼职关系。
+     */
+    void ensureDepartmentMembership(Long userId, Long departmentId, boolean primary);
+
+    void removeDepartmentMembership(Long userId, Long departmentId);
+
+    List<Membership> listDepartmentMemberships(Collection<Long> departmentIds);
+
     void replaceRoles(Long userId, List<Long> roleIds);
 
     void addRoleMembers(Long roleId, Collection<Long> userIds);

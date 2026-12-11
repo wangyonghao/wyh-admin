@@ -87,4 +87,12 @@ public class DepartmentException extends BizException {
     public static DepartmentException nameDuplicate(String departmentName) {
         return of("DEPARTMENT_NAME_DUPLICATE", StrUtil.format("存在多个同名部门 [{}]，请使用完整层级路径", departmentName));
     }
+
+    public static DepartmentException deactivateBlocked(String name) {
+        return of("DEPARTMENT_DEACTIVATE_BLOCKED", StrUtil.format("暂时无法停用「{}」，请先处理成员与下级部门", name));
+    }
+
+    public static DepartmentException memberNotFound(Long userId) {
+        return of("DEPARTMENT_MEMBER_NOT_FOUND", StrUtil.format("用户 [{}] 不是该部门成员", userId));
+    }
 }

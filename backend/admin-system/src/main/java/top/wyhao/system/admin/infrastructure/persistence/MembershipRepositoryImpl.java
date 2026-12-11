@@ -133,6 +133,18 @@ public class MembershipRepositoryImpl implements MembershipRepository {
     }
 
     @Override
+    public List<Membership> listByScopeIds(MembershipScopeType scopeType, Collection<Long> scopeIds) {
+        if (CollUtil.isEmpty(scopeIds)) {
+            return Collections.emptyList();
+        }
+        return AdminDoMapper.toDomainList(membershipMapper.lambdaQuery()
+                .eq(SysMembershipDO::getScopeType, scopeType)
+                .in(SysMembershipDO::getScopeId, scopeIds)
+                .eq(SysMembershipDO::getDeleted, 0)
+                .list(), Membership.class);
+    }
+
+    @Override
     public Membership findActive(Long userId, MembershipScopeType scopeType, Long scopeId) {
         if (userId == null || scopeId == null) {
             return null;

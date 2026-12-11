@@ -17,6 +17,7 @@ import top.wyhao.system.admin.app.dto.DepartmentQuery;
 import top.wyhao.system.admin.app.dto.DepartmentRequest;
 import top.wyhao.system.admin.app.dto.DepartmentResult;
 import top.wyhao.system.admin.app.service.DepartmentService;
+import top.wyhao.system.admin.app.service.MembershipService;
 import top.wyhao.system.admin.domain.gateway.DepartmentRepository;
 import top.wyhao.system.admin.domain.gateway.RoleDepartmentRepository;
 import top.wyhao.system.admin.domain.gateway.UserRepository;
@@ -35,6 +36,7 @@ import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -66,6 +68,9 @@ class DepartmentTypeMappingTest {
     private DepartmentRepository departmentRepository;
 
     @Mock
+    private MembershipService membershipService;
+
+    @Mock
     private TenantApi tenantApi;
 
     private DepartmentService departmentService;
@@ -80,11 +85,14 @@ class DepartmentTypeMappingTest {
     @BeforeEach
     void setUp() {
         DepartmentAssembler assembler = Mappers.getMapper(DepartmentAssembler.class);
+        lenient().when(membershipService.listDepartmentMemberships(any())).thenReturn(List.of());
+        lenient().when(userRepository.listByDepartmentIds(any())).thenReturn(List.of());
         departmentService = new DepartmentServiceImpl(
                 roleDepartmentRepository,
                 userRepository,
                 departmentRepository,
                 assembler,
+                membershipService,
                 tenantApi,
                 new TenantProperties());
     }
@@ -171,7 +179,9 @@ class DepartmentTypeMappingTest {
         assertThat(enterprise.getName()).isEqualTo("星河科技");
 
         when(departmentRepository.findById(DEPARTMENT_ID)).thenReturn(root);
-        assertThat(departmentService.get(DEPARTMENT_ID).getName()).isEqualTo("星河科技");
+        DepartmentResult detail = departmentService.get(DEPARTMENT_ID);
+        assertThat(detail.getName()).isEqualTo("星河科技");
+        assertThat(detail.getPath()).isEqualTo("星河科技");
     }
 
     private DepartmentRequest request(String type) {

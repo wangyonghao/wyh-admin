@@ -29,6 +29,8 @@ public interface MembershipRepository {
 
     List<Membership> listByUserAndScopeType(Long userId, MembershipScopeType scopeType);
 
+    List<Membership> listByScopeIds(MembershipScopeType scopeType, Collection<Long> scopeIds);
+
     Membership findActive(Long userId, MembershipScopeType scopeType, Long scopeId);
 
     Membership findPrimary(Long userId, MembershipScopeType scopeType);

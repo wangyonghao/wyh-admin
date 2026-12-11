@@ -14,7 +14,6 @@ import top.wyhao.system.admin.domain.model.Membership;
 import top.wyhao.system.admin.domain.service.MembershipRules;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
@@ -32,8 +31,27 @@ public class MembershipServiceImpl implements MembershipService {
         if (userId == null) {
             return;
         }
-        membershipRepository.softDeleteByUserIdAndScopeType(userId, MembershipScopeType.DEPARTMENT);
+        Membership oldPrimary = membershipRepository.findPrimary(userId, MembershipScopeType.DEPARTMENT);
         if (departmentId == null) {
+            if (oldPrimary != null) {
+                membershipRepository.softDeleteByScopeAndUserIds(
+                        MembershipScopeType.DEPARTMENT, oldPrimary.getScopeId(), List.of(userId));
+            }
+            return;
+        }
+        if (oldPrimary != null && !departmentId.equals(oldPrimary.getScopeId())) {
+            membershipRepository.softDeleteByScopeAndUserIds(
+                    MembershipScopeType.DEPARTMENT, oldPrimary.getScopeId(), List.of(userId));
+        }
+        membershipRepository.clearPrimary(userId, MembershipScopeType.DEPARTMENT);
+        Membership existing = membershipRepository.findActive(userId, MembershipScopeType.DEPARTMENT, departmentId);
+        if (existing != null) {
+            existing.setIsPrimary(true);
+            existing.setStatus(MembershipStatus.NORMAL.getValue());
+            if (existing.getJoinedAt() == null) {
+                existing.setJoinedAt(LocalDateTime.now());
+            }
+            membershipRepository.update(existing);
             return;
         }
         membershipRepository.insert(Membership.primaryDepartment(userId, departmentId));
@@ -45,19 +63,12 @@ public class MembershipServiceImpl implements MembershipService {
         if (CollUtil.isEmpty(userDepartmentPairs)) {
             return;
         }
-        List<Long> userIds = new ArrayList<>(userDepartmentPairs.size());
-        List<Membership> toInsert = new ArrayList<>(userDepartmentPairs.size());
         for (long[] pair : userDepartmentPairs) {
             if (pair == null || pair.length < 2) {
                 continue;
             }
-            long userId = pair[0];
-            long departmentId = pair[1];
-            userIds.add(userId);
-            toInsert.add(Membership.primaryDepartment(userId, departmentId));
+            replacePrimaryDepartment(pair[0], pair[1]);
         }
-        membershipRepository.softDeleteByUserIdsAndScopeType(userIds, MembershipScopeType.DEPARTMENT);
-        membershipRepository.insertBatch(toInsert);
     }
 
     @Override
@@ -176,5 +187,42 @@ public class MembershipServiceImpl implements MembershipService {
     public boolean isTenantMember(Long userId, Long tenantId) {
         Membership membership = membershipRepository.findActive(userId, MembershipScopeType.TENANT, tenantId);
         return MembershipRules.isEffective(membership, LocalDateTime.now());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void ensureDepartmentMembership(Long userId, Long departmentId, boolean primary) {
+        if (userId == null || departmentId == null) {
+            return;
+        }
+        if (primary) {
+            replacePrimaryDepartment(userId, departmentId);
+            return;
+        }
+        Membership existing = membershipRepository.findActive(userId, MembershipScopeType.DEPARTMENT, departmentId);
+        if (existing != null) {
+            if (existing.getStatus() == null || existing.getStatus() != MembershipStatus.NORMAL.getValue()) {
+                existing.setStatus(MembershipStatus.NORMAL.getValue());
+                existing.setJoinedAt(LocalDateTime.now());
+                membershipRepository.update(existing);
+            }
+            return;
+        }
+        membershipRepository.insert(Membership.partTimeDepartment(userId, departmentId));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void removeDepartmentMembership(Long userId, Long departmentId) {
+        if (userId == null || departmentId == null) {
+            return;
+        }
+        membershipRepository.softDeleteByScopeAndUserIds(
+                MembershipScopeType.DEPARTMENT, departmentId, List.of(userId));
+    }
+
+    @Override
+    public List<Membership> listDepartmentMemberships(Collection<Long> departmentIds) {
+        return membershipRepository.listByScopeIds(MembershipScopeType.DEPARTMENT, departmentIds);
     }
 }

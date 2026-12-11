@@ -7,6 +7,7 @@ import top.wyhao.system.admin.domain.model.Department;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import top.wyhao.system.admin.app.dto.DepartmentDeactivateBlockers;
 import top.wyhao.system.admin.app.dto.DepartmentQuery;
 import top.wyhao.system.admin.app.dto.DepartmentRequest;
 import top.wyhao.system.admin.app.dto.DepartmentResult;
@@ -89,5 +90,9 @@ public interface DepartmentService{
     int countValidDepartmentPaths(Collection<String> departmentPaths);
 
     Map<String, Long> resolveDepartmentIdsByPaths(Collection<String> departmentPaths);
+
+    DepartmentDeactivateBlockers deactivateCheck(Long id);
+
+    void deactivate(Long id);
 }
 

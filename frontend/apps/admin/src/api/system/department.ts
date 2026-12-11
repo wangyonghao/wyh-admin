@@ -30,6 +30,35 @@ export const departmentApi = {
   option: (query: { keyword: string | unknown }) => {
     return http.get<DepartmentResult[]>(`/system/department/dict/tree`, { params: query });
   },
+  deactivateCheck: (id: string) => {
+    return http.get<DepartmentDeactivateBlockers>(`/system/department/${id}/deactivate-check`);
+  },
+  deactivate: (id: string) => {
+    return http.post(`/system/department/${id}/deactivate`);
+  },
+  members: (id: string, includeChildren = false) => {
+    return http.get<DepartmentMember[]>(`/system/department/${id}/member`, {
+      params: { includeChildren },
+    });
+  },
+  resolveMembers: (id: string, emails: string[]) => {
+    return http.post<DepartmentMemberResolveItem[]>(`/system/department/${id}/member/resolve`, {
+      emails,
+    });
+  },
+  addMembers: (id: string, items: DepartmentMemberAddItem[]) => {
+    return http.post<DepartmentMemberAddResult>(`/system/department/${id}/member`, { items });
+  },
+  removeMembers: (id: string, userIds: string[]) => {
+    return http.delete(`/system/department/${id}/member`, { data: { userIds } });
+  },
+  adjustMember: (
+    id: string,
+    userId: string,
+    data: { targetDepartmentId: string; primary?: boolean },
+  ) => {
+    return http.patch(`/system/department/${id}/member/${userId}`, data);
+  },
 };
 
 /* ==================== Schema 定义 ==================== */
@@ -44,6 +73,10 @@ export interface DepartmentResult {
   status: 1 | 2;
   isBuiltin: boolean;
   description: string;
+  path?: string;
+  directMemberCount?: number;
+  totalMemberCount?: number;
+  childCount?: number;
   createUserString: string;
   createTime: string;
   updateUserString: string;
@@ -65,4 +98,43 @@ export interface DepartmentWrite {
   sort: number;
   description: string;
   status: 1 | 2;
+}
+
+export interface DepartmentDeactivateBlockers {
+  canDeactivate: boolean;
+  departmentName: string;
+  directMemberCount: number;
+  childCount: number;
+}
+
+export interface DepartmentMember {
+  userId: string;
+  displayName: string;
+  username: string;
+  email: string;
+  departmentId: string;
+  departmentName: string;
+  primary: boolean;
+  status: 'JOINED' | 'INVITED';
+}
+
+export interface DepartmentMemberResolveItem {
+  email: string;
+  status: 'REGISTERED' | 'UNREGISTERED' | 'INVALID' | 'ALREADY_MEMBER';
+  userId?: string;
+  displayName?: string;
+  primaryDepartmentName?: string;
+  alreadyMember?: boolean;
+  primaryInDepartment?: boolean;
+}
+
+export interface DepartmentMemberAddItem {
+  email: string;
+  primary: boolean;
+}
+
+export interface DepartmentMemberAddResult {
+  added: number;
+  invited: number;
+  skipped: number;
 }

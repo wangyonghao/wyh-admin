@@ -1,5 +1,6 @@
 package top.wyhao.system.admin.infrastructure.persistence;
 
+import cn.hutool.core.collection.CollUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
@@ -91,6 +92,26 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
+    public List<User> listByIds(List<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return List.of();
+        }
+        return AdminDoMapper.toDomainList(
+                userMapper.lambdaQuery().in(SysUserDO::getId, ids).list(), User.class);
+    }
+
+    @Override
+    public void clearDepartmentId(Long userId) {
+        if (userId == null) {
+            return;
+        }
+        userMapper.lambdaUpdate()
+                .set(SysUserDO::getDepartmentId, null)
+                .eq(SysUserDO::getId, userId)
+                .update();
+    }
+
+    @Override
     public void updatePasswordAndExpire(Long id, String encodedPassword, LocalDateTime pwdExpireDate) {
         userMapper.lambdaUpdate()
                 .set(SysUserDO::getPassword, encodedPassword)
@@ -129,7 +150,20 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public long countByDepartmentIds(Collection<Long> departmentIds) {
+        if (CollUtil.isEmpty(departmentIds)) {
+            return 0L;
+        }
         return userMapper.lambdaQuery().in(SysUserDO::getDepartmentId, departmentIds).count();
+    }
+
+    @Override
+    public List<User> listByDepartmentIds(Collection<Long> departmentIds) {
+        if (CollUtil.isEmpty(departmentIds)) {
+            return List.of();
+        }
+        return AdminDoMapper.toDomainList(
+                userMapper.lambdaQuery().in(SysUserDO::getDepartmentId, departmentIds).list(),
+                User.class);
     }
 
     @Override
