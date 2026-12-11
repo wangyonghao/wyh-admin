@@ -36,6 +36,8 @@ export interface TreeProps {
   multiple?: boolean;
   /** 显示由iconField指定的图标 */
   showIcon?: boolean;
+  /** 顶部显示全部展开/收起按钮 */
+  showExpandAll?: boolean;
   /** 启用展开收缩动画 */
   transition?: boolean;
   /** 树数据 */
@@ -58,6 +60,7 @@ export function treePropsDefaults() {
     labelField: 'label',
     multiple: false,
     showIcon: true,
+    showExpandAll: false,
     transition: true,
     valueField: 'value',
     childrenField: 'children',

@@ -4,7 +4,6 @@ import { ref } from 'vue';
 import { useAppConfig } from '@vben/hooks';
 import {
   SvgGithubIcon,
-  SvgGoogleIcon,
   SvgQQChatIcon,
   SvgWeChatIcon,
 } from '@vben/icons';
@@ -78,13 +77,6 @@ async function handleGithubLogin() {
         @click="handleGithubLogin"
       >
         <SvgGithubIcon />
-      </VbenIconButton>
-      <VbenIconButton
-        :tooltip="$t('authentication.googleLogin')"
-        tooltip-side="top"
-        class="mb-3"
-      >
-        <SvgGoogleIcon />
       </VbenIconButton>
       <DingdingLogin
         v-if="dingdingAuthConfig"

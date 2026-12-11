@@ -58,6 +58,8 @@ vite.config.ts.*
 !.cursor/skills/**
 
 # AI
+.build
+.run-logs
 .agent
 .agents
 .claude
