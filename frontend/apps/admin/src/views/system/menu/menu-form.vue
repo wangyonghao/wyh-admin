@@ -24,17 +24,6 @@ const emit = defineEmits<{
   restore: [];
 }>();
 
-const ICONS = [
-  { label: 'file', value: 'lucide:file' },
-  { label: 'house', value: 'lucide:house' },
-  { label: 'users', value: 'lucide:users' },
-  { label: 'settings', value: 'lucide:settings' },
-  { label: 'folder', value: 'lucide:folder' },
-  { label: 'star', value: 'lucide:star' },
-  { label: 'shield', value: 'lucide:shield' },
-  { label: 'menu', value: 'lucide:menu' },
-];
-
 const parentOptions = computed(() => {
   const node = props.node;
   if (!node) return [];
@@ -45,14 +34,6 @@ const parentOptions = computed(() => {
     }
   }
   return options;
-});
-
-const iconOptions = computed(() => {
-  const current = props.node?.icon;
-  if (current && !ICONS.some((item) => item.value === current)) {
-    return [{ label: current, value: current }, ...ICONS];
-  }
-  return ICONS;
 });
 
 const locked = computed(() => Boolean(props.node?.system || props.node?.required));
@@ -129,11 +110,10 @@ function dropButton(button: CatalogNode) {
       </div>
       <div class="grid gap-2">
         <Label>图标</Label>
-        <VbenSelect
+        <Input
           :model-value="node.icon"
-          :options="iconOptions"
-          placeholder="选择图标"
-          @update:model-value="emit('change', { icon: $event })"
+          placeholder="lucide:file"
+          @update:model-value="emit('change', { icon: String($event ?? '') })"
         />
       </div>
       <div class="grid gap-2">

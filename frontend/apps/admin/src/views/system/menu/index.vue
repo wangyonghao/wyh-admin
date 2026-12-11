@@ -35,6 +35,11 @@ const changes = ref<string[]>([]);
 const affectedRoles = ref<string[]>([]);
 const publishing = ref(false);
 
+/** 本地编辑代数：输入中先改本地，停顿后再请求保存，避免边输入边校验。 */
+let editGen = 0;
+let historyArmed = false;
+let persistTimer: ReturnType<typeof setTimeout> | undefined;
+
 const selected = computed(() => nodes.value.find((node) => node.id === selectedId.value));
 
 function fail(error: unknown) {
@@ -44,7 +49,37 @@ function fail(error: unknown) {
   }
 }
 
+function snapshot(list: CatalogNode[]) {
+  return list.map((node) => ({ ...node }));
+}
+
+function isPersistable(list: CatalogNode[]) {
+  return list.every((node) => {
+    if (node.pendingDelete) return true;
+    if (!String(node.name ?? '').trim()) return false;
+    if (node.type === 2 && !String(node.path ?? '').trim()) return false;
+    return true;
+  });
+}
+
+function cancelPersist() {
+  if (persistTimer != null) {
+    clearTimeout(persistTimer);
+    persistTimer = undefined;
+  }
+}
+
+function schedulePersist() {
+  cancelPersist();
+  persistTimer = setTimeout(() => {
+    persistTimer = undefined;
+    void flushPersist();
+  }, 400);
+}
+
 async function load() {
+  cancelPersist();
+  historyArmed = false;
   saving.value = true;
   try {
     const workspace = await menuCatalogApi.workspace(scope.value);
@@ -71,30 +106,47 @@ async function load() {
   }
 }
 
-async function persist(next: CatalogNode[], remember: boolean) {
-  if (remember) history.value.push(nodes.value.map((node) => ({ ...node })));
-  nodes.value = next;
+async function flushPersist(): Promise<boolean> {
+  if (!isPersistable(nodes.value)) return false;
+  const gen = editGen;
+  const payload = snapshot(nodes.value);
+  const previousIds = new Set((history.value.at(-1) ?? []).map((node) => node.id));
   saving.value = true;
   try {
-    const saved = await menuCatalogApi.save(scope.value, version.value, next);
-    const previousIds = new Set((history.value.at(-1) ?? []).map((node) => node.id));
+    const saved = await menuCatalogApi.save(scope.value, version.value, payload);
+    if (gen !== editGen) {
+      schedulePersist();
+      return false;
+    }
+    historyArmed = false;
     nodes.value = saved.nodes;
     version.value = saved.version;
     dirty.value = saved.dirty;
     if (!saved.nodes.some((node) => node.id === selectedId.value)) {
-      selectedId.value = saved.nodes.find((node) => node.type !== 3 && !previousIds.has(node.id))?.id
-        ?? saved.nodes.find((node) => node.type !== 3)?.id;
+      selectedId.value =
+        saved.nodes.find((node) => node.type !== 3 && !previousIds.has(node.id))?.id ??
+        saved.nodes.find((node) => node.type !== 3)?.id;
     }
+    return true;
   } catch (error) {
+    if (gen !== editGen) return false;
     fail(error);
     await load();
+    return false;
   } finally {
-    saving.value = false;
+    if (gen === editGen) saving.value = false;
   }
 }
 
 function apply(next: CatalogNode[]) {
-  return persist(next, true);
+  if (!historyArmed) {
+    history.value.push(snapshot(nodes.value));
+    historyArmed = true;
+  }
+  nodes.value = next;
+  dirty.value = true;
+  editGen += 1;
+  schedulePersist();
 }
 
 function patch(value: Partial<CatalogNode>) {
@@ -129,12 +181,19 @@ function patch(value: Partial<CatalogNode>) {
 }
 
 async function undo() {
+  cancelPersist();
+  historyArmed = false;
   const previous = history.value.pop();
   if (!previous) return;
-  await persist(previous, false);
+  nodes.value = previous;
+  dirty.value = true;
+  editGen += 1;
+  await flushPersist();
 }
 
 async function discard() {
+  cancelPersist();
+  historyArmed = false;
   saving.value = true;
   try {
     const saved = await menuCatalogApi.discard(scope.value, version.value);
@@ -151,6 +210,13 @@ async function discard() {
 }
 
 async function openPublish() {
+  cancelPersist();
+  if (!(await flushPersist())) {
+    if (!isPersistable(nodes.value)) {
+      toast.error('请先补全名称和路由后再发布');
+    }
+    return;
+  }
   publishing.value = true;
   try {
     const result = await menuCatalogApi.publish(scope.value, version.value, false, true);
@@ -165,6 +231,13 @@ async function openPublish() {
 }
 
 async function confirmPublish() {
+  cancelPersist();
+  if (!(await flushPersist())) {
+    if (!isPersistable(nodes.value)) {
+      toast.error('请先补全名称和路由后再发布');
+    }
+    return;
+  }
   publishing.value = true;
   try {
     const result = await menuCatalogApi.publish(scope.value, version.value, true, false);
@@ -185,6 +258,8 @@ async function confirmPublish() {
 }
 
 async function rollback(release: MenuRelease) {
+  cancelPersist();
+  historyArmed = false;
   saving.value = true;
   try {
     const saved = await menuCatalogApi.rollback(scope.value, version.value, release.id);
@@ -222,6 +297,8 @@ function addMenu() {
 
 function switchScope(next: MenuScope) {
   if (scope.value === next) return;
+  cancelPersist();
+  historyArmed = false;
   scope.value = next;
   selectedId.value = undefined;
   roleId.value = '';
@@ -240,7 +317,7 @@ onMounted(load);
           <button
             v-for="item in [
               { label: '平台菜单', value: 'PLATFORM' },
-              { label: '租户菜单', value: 'TENANT' },
+              { label: '业务菜单', value: 'TENANT' },
             ]"
             :key="item.value"
             :class="scope === item.value ? 'bg-background shadow-sm' : 'text-muted-foreground'"
