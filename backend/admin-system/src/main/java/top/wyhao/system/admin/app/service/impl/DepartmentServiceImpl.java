@@ -21,6 +21,10 @@ import top.wyhao.system.admin.domain.gateway.DepartmentRepository;
 import top.wyhao.system.admin.domain.model.Department;
 import top.wyhao.system.admin.domain.gateway.RoleDepartmentRepository;
 import top.wyhao.starter.excel.util.ExcelUtils;
+import top.wyhao.tenant.client.TenantApi;
+import top.wyhao.tenant.client.TenantBO;
+import top.wyhao.tenant.config.TenantProperties;
+import top.wyhao.tenant.context.TenantContextHolder;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -42,6 +46,11 @@ public class DepartmentServiceImpl implements DepartmentService {
     private final UserRepository userRepository;
     private final DepartmentRepository departmentRepository;
     private final DepartmentAssembler departmentAssembler;
+    private final TenantApi tenantApi;
+    private final TenantProperties tenantProperties;
+
+    /** 平台默认租户下，部门树根结点展示名。 */
+    private static final String PLATFORM_ROOT_NAME = "管理平台";
 
     @Override
     public List<DepartmentResult> list(DepartmentQuery query) {
@@ -52,6 +61,7 @@ public class DepartmentServiceImpl implements DepartmentService {
     @Override
     public List<DepartmentResult> tree(DepartmentQuery query) {
         List<DepartmentResult> list = this.list(query);
+        labelOrganizationRoots(list);
         return TreeUtils.flatToTree(list,
                 DepartmentResult::getId,
                 DepartmentResult::getParentId,
@@ -74,7 +84,11 @@ public class DepartmentServiceImpl implements DepartmentService {
     @Override
     public DepartmentResult get(Long id) {
         Department entity = departmentRepository.findById(id);
-        return departmentAssembler.toResult(entity);
+        DepartmentResult result = departmentAssembler.toResult(entity);
+        if (entity != null && result != null && isOrganizationRoot(entity.getParentId())) {
+            result.setName(organizationRootName());
+        }
+        return result;
     }
 
     @Override
@@ -289,6 +303,38 @@ public class DepartmentServiceImpl implements DepartmentService {
     private String calcDepartmentPath(Long parentId) {
         Department parentDepartment = this.getByParentId(parentId);
         return "%s,%s".formatted(parentDepartment.getAncestors(), parentId);
+    }
+
+    /**
+     * 组织根部门在库里是创建时写入的名称。树上按当前企业名展示，平台默认租户展示「管理平台」。
+     */
+    private void labelOrganizationRoots(List<DepartmentResult> nodes) {
+        boolean hasRoot = nodes.stream().anyMatch(node -> isOrganizationRoot(node.getParentId()));
+        if (!hasRoot) {
+            return;
+        }
+        String label = organizationRootName();
+        for (DepartmentResult node : nodes) {
+            if (isOrganizationRoot(node.getParentId())) {
+                node.setName(label);
+            }
+        }
+    }
+
+    private String organizationRootName() {
+        Long tenantId = TenantContextHolder.getTenantId();
+        if (tenantId == null || Objects.equals(tenantId, tenantProperties.getDefaultTenantId())) {
+            return PLATFORM_ROOT_NAME;
+        }
+        TenantBO tenant = tenantApi.get(tenantId);
+        if (tenant == null || CharSequenceUtil.isBlank(tenant.getName())) {
+            return PLATFORM_ROOT_NAME;
+        }
+        return tenant.getName();
+    }
+
+    private static boolean isOrganizationRoot(Long parentId) {
+        return parentId == null || parentId == 0L;
     }
 
     /**

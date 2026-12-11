@@ -3,6 +3,7 @@ package top.wyhao.system.admin.app.service.impl;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,6 +23,11 @@ import top.wyhao.system.admin.domain.gateway.UserRepository;
 import top.wyhao.system.admin.domain.model.Department;
 import top.wyhao.system.admin.infrastructure.persistence.AdminDoMapper;
 import top.wyhao.system.admin.infrastructure.persistence.dataobject.SysDepartmentDO;
+import top.wyhao.tenant.client.TenantApi;
+import top.wyhao.tenant.client.TenantBO;
+import top.wyhao.tenant.config.TenantProperties;
+import top.wyhao.tenant.context.TenantContext;
+import top.wyhao.tenant.context.TenantContextHolder;
 
 import java.util.List;
 import java.util.Set;
@@ -59,6 +65,9 @@ class DepartmentTypeMappingTest {
     @Mock
     private DepartmentRepository departmentRepository;
 
+    @Mock
+    private TenantApi tenantApi;
+
     private DepartmentService departmentService;
 
     @BeforeAll
@@ -75,7 +84,14 @@ class DepartmentTypeMappingTest {
                 roleDepartmentRepository,
                 userRepository,
                 departmentRepository,
-                assembler);
+                assembler,
+                tenantApi,
+                new TenantProperties());
+    }
+
+    @AfterEach
+    void clearTenant() {
+        TenantContextHolder.clear();
     }
 
     @Test
@@ -131,6 +147,31 @@ class DepartmentTypeMappingTest {
         verify(departmentRepository).updateById(updated.capture());
         assertThat(updated.getValue().getType()).isNull();
         assertThat(departmentService.get(DEPARTMENT_ID).getType()).isEqualTo(TYPE_20);
+    }
+
+    @Test
+    void organizationRootShowsPlatformOrEnterpriseName() {
+        Department root = stored(TYPE_20);
+        root.setParentId(0L);
+        root.setName("总公司");
+        when(departmentRepository.listByQuery(any())).thenReturn(List.of(root));
+
+        DepartmentResult platform = departmentService.tree(new DepartmentQuery()).get(0);
+        assertThat(platform.getName()).isEqualTo("管理平台");
+
+        TenantContext context = new TenantContext();
+        context.setTenantId(9L);
+        TenantContextHolder.setContext(context);
+        TenantBO tenant = new TenantBO();
+        tenant.setId(9L);
+        tenant.setName("星河科技");
+        when(tenantApi.get(9L)).thenReturn(tenant);
+
+        DepartmentResult enterprise = departmentService.tree(new DepartmentQuery()).get(0);
+        assertThat(enterprise.getName()).isEqualTo("星河科技");
+
+        when(departmentRepository.findById(DEPARTMENT_ID)).thenReturn(root);
+        assertThat(departmentService.get(DEPARTMENT_ID).getName()).isEqualTo("星河科技");
     }
 
     private DepartmentRequest request(String type) {
