@@ -77,6 +77,7 @@ onMounted(async () => {
       </template>
       <template #status="{ row }">
         <Badge
+          appearance="dot"
           :variant="
             badgeVariantForTag(statusLabel(row.status).type) || 'secondary'
           "

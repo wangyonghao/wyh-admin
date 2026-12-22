@@ -167,7 +167,10 @@ onMounted(() => {
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <h1 class="truncate text-xl font-semibold">{{ detail.name }}</h1>
-              <Badge :variant="detail.status === 1 ? 'success' : 'secondary'">
+              <Badge
+                appearance="dot"
+                :variant="detail.status === 1 ? 'success' : 'secondary'"
+              >
                 {{ detail.status === 1 ? '启用' : '停用' }}
               </Badge>
             </div>

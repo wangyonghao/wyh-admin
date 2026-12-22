@@ -137,7 +137,10 @@ defineExpose({ reload: load });
               {{ row.primary ? '主部门' : '兼职' }}
             </td>
             <td class="px-3 py-2">
-              <Badge :variant="row.status === 'JOINED' ? 'success' : 'warning'">
+              <Badge
+                appearance="dot"
+                :variant="row.status === 'JOINED' ? 'success' : 'warning'"
+              >
                 {{ row.status === 'JOINED' ? '已加入' : '待注册' }}
               </Badge>
             </td>

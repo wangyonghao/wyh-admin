@@ -13,8 +13,9 @@ describe('dictionary tag colors', () => {
     expect(badgeVariantForTag('error')).toBe('destructive');
     expect(badgeVariantForTag('default')).toBe('secondary');
     expect(badgeVariantForTag('primary')).toBe('default');
-    expect(badgeVariantForTag('info')).toBe('default');
-    expect(badgeVariantForTag('purple')).toBeNull();
+    expect(badgeVariantForTag('info')).toBe('info');
+    expect(badgeVariantForTag('purple')).toBe('purple');
+    expect(badgeVariantForTag('red')).toBe('red');
     expect(badgeVariantForTag(null)).toBeNull();
   });
 
@@ -29,7 +30,7 @@ describe('dictionary tag colors', () => {
     );
     expect(badgeVariantForDictItem({ label: '无色' })).toBe('secondary');
     expect(badgeVariantForDictItem({ extra: { color: 'purple' } })).toBe(
-      'secondary',
+      'purple',
     );
   });
 });

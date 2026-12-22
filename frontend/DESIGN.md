@@ -143,7 +143,7 @@ wyh-admin 是**企业中后台脚手架**：信息密度偏高、结构清晰、
 
 ### Tags & status
 
-- 状态用字典 + `#/ui/badge`；颜色映射语义 token（success/warning/error/default），禁止每页自定义色板。
+- 状态用字典 + `#/ui/badge`。语义色走 success / warning / destructive / info / default；表格状态可用 `appearance="dot"`。分类可用组件自带的 red / green / purple 等彩色变体，页面不要另写色板。
 
 ### Navigation (shell)
 

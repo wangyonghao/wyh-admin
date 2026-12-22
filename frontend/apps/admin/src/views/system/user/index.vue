@@ -377,6 +377,7 @@ onMounted(() => {
           </template>
           <template #status="{ row }">
             <Badge
+              appearance="dot"
               :variant="
                 badgeVariantForTag(userStatus(row.status).type) ?? 'secondary'
               "

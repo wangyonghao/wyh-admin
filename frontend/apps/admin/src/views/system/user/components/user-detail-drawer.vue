@@ -158,6 +158,7 @@ function handleEdit() {
         <dt class="text-muted-foreground">状态</dt>
         <dd class="mt-1">
           <Badge
+            appearance="dot"
             :variant="
               badgeVariantForTag(getStatusType(detailData.status)) ||
                 'secondary'

@@ -196,6 +196,72 @@ const buttonVariants = [
           <Badge variant="destructive">
             destructive
           </Badge>
+          <Badge variant="info">
+            info
+          </Badge>
+          <Badge variant="beta">
+            beta
+          </Badge>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <Badge variant="neutral">
+            neutral
+          </Badge>
+          <Badge variant="red">
+            red
+          </Badge>
+          <Badge variant="green">
+            green
+          </Badge>
+          <Badge variant="orange">
+            orange
+          </Badge>
+          <Badge variant="teal">
+            teal
+          </Badge>
+          <Badge variant="blue">
+            blue
+          </Badge>
+          <Badge variant="purple">
+            purple
+          </Badge>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <Badge
+            variant="success"
+            appearance="dot"
+          >
+            Healthy
+          </Badge>
+          <Badge
+            variant="warning"
+            appearance="dot"
+          >
+            Warning
+          </Badge>
+          <Badge
+            variant="destructive"
+            appearance="dot"
+          >
+            Error
+          </Badge>
+          <Badge
+            variant="secondary"
+            appearance="dot"
+          >
+            Neutral
+          </Badge>
+        </div>
+        <p class="flex items-center gap-2 text-sm">
+          Workers
+          <Badge variant="secondary">
+            New
+          </Badge>
+        </p>
+        <div>
+          <Badge as-child variant="outline">
+            <a href="#badge-link">View changelog</a>
+          </Badge>
         </div>
         <div class="flex flex-col gap-2">
           <Skeleton class="h-4 w-48" />

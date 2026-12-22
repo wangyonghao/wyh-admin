@@ -170,6 +170,7 @@ async function handleExport() {
       </template>
       <template #status="{ row }">
         <Badge
+          appearance="dot"
           :variant="row.loginStatus === 'SUCCESS' ? 'success' : 'destructive'"
         >
           {{ row.loginStatus === 'SUCCESS' ? '成功' : '失败' }}

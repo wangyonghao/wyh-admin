@@ -260,6 +260,7 @@ function extraText(extra: unknown) {
               状态
             </div>
             <Badge
+              appearance="dot"
               :variant="
                 detailData.status === 'success' ? 'success' : 'destructive'
               "

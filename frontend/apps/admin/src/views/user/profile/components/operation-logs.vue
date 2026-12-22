@@ -176,7 +176,10 @@ async function handleExport() {
 
     <Grid>
       <template #status="{ row }">
-        <Badge :variant="row.loginStatus === 'SUCCESS' ? 'success' : 'destructive'">
+        <Badge
+          appearance="dot"
+          :variant="row.loginStatus === 'SUCCESS' ? 'success' : 'destructive'"
+        >
           {{
             row.loginStatus === 'SUCCESS'
               ? $t('page.profile.logs.login')

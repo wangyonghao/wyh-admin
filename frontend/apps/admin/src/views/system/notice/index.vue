@@ -225,17 +225,24 @@ function methodItems(row: NoticeResp) {
         </div>
       </template>
       <template #timing="{ row }">
-        <Badge :variant="row.isTiming === 'true' ? 'success' : 'secondary'">
+        <Badge
+          appearance="dot"
+          :variant="row.isTiming === 'true' ? 'success' : 'secondary'"
+        >
           {{ row.isTiming === 'true' ? '是' : '否' }}
         </Badge>
       </template>
       <template #isTop="{ row }">
-        <Badge :variant="row.isTop === 'true' ? 'warning' : 'secondary'">
+        <Badge
+          appearance="dot"
+          :variant="row.isTop === 'true' ? 'warning' : 'secondary'"
+        >
           {{ row.isTop === 'true' ? '是' : '否' }}
         </Badge>
       </template>
       <template #status="{ row }">
         <Badge
+          appearance="dot"
           :variant="
             badgeVariantForDictItem(findDict(notice_status_enum, row.status))
           "

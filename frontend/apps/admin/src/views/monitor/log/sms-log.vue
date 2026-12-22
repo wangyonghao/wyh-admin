@@ -112,7 +112,10 @@ async function handleExport() {
         </Button>
       </template>
       <template #status="{ row }">
-        <Badge :variant="row.status === 1 ? 'success' : 'destructive'">
+        <Badge
+          appearance="dot"
+          :variant="row.status === 1 ? 'success' : 'destructive'"
+        >
           {{ row.status === 1 ? '成功' : '失败' }}
         </Badge>
       </template>

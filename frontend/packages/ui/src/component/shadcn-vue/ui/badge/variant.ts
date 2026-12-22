@@ -4,16 +4,23 @@ export type BadgeVariant = NonNullable<BadgeVariants['variant']>;
 
 /**
  * Naive `NTag` 的 type / 字典 `extra.color` 里能对上徽标的名字。
- * `primary` 和 `info` 没有单独的徽标色，用 default（强调色）。
+ * `primary` 用 default（强调色）。`info` 和彩色名走同名变体。
  * 对不上的名字返回 null，调用方不要猜一个颜色。
  */
 const TAG_VARIANT: Record<string, BadgeVariant> = {
+  blue: 'blue',
   danger: 'destructive',
   default: 'secondary',
   error: 'destructive',
-  info: 'default',
+  green: 'green',
+  info: 'info',
+  neutral: 'neutral',
+  orange: 'orange',
   primary: 'default',
+  purple: 'purple',
+  red: 'red',
   success: 'success',
+  teal: 'teal',
   warning: 'warning',
 };
 

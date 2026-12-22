@@ -71,8 +71,8 @@ const copyToClipboard = async (text: string) => {
         <div>
           <dt class="text-muted-foreground">{{ $t('open.app.status') }}</dt>
           <dd class="mt-1">
-            <Badge v-if="appData?.status === 1" variant="success">启用</Badge>
-            <Badge v-else variant="destructive">禁用</Badge>
+            <Badge v-if="appData?.status === 1" appearance="dot" variant="success">启用</Badge>
+            <Badge v-else appearance="dot" variant="destructive">禁用</Badge>
           </dd>
         </div>
         <div>

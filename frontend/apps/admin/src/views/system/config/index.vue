@@ -499,6 +499,7 @@ async function handleVerifyCode() {
                     }}</span>
                     <Badge
                       v-if="emailForm.username"
+                      appearance="dot"
                       :variant="emailVerified ? 'success' : 'warning'"
                     >
                       {{ emailVerified ? '已验证' : '未验证' }}

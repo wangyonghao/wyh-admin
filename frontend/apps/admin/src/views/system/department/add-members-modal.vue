@@ -184,24 +184,28 @@ defineExpose({
             <span class="font-medium">{{ row.email }}</span>
             <Badge
               v-if="row.status === 'REGISTERED'"
+              appearance="dot"
               variant="success"
             >
               已注册
             </Badge>
             <Badge
               v-else-if="row.status === 'UNREGISTERED'"
+              appearance="dot"
               variant="warning"
             >
               未注册
             </Badge>
             <Badge
               v-else-if="row.status === 'ALREADY_MEMBER'"
+              appearance="dot"
               variant="secondary"
             >
               已是成员
             </Badge>
             <Badge
               v-else
+              appearance="dot"
               variant="destructive"
             >
               无效

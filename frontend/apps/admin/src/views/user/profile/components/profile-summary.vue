@@ -95,7 +95,10 @@ const maskedEmail = computed(() => {
 
       <!-- 账号状态 -->
       <div class="mt-4">
-        <Badge :variant="badgeVariantForTag(accountStatus.type) || 'secondary'">
+        <Badge
+          appearance="dot"
+          :variant="badgeVariantForTag(accountStatus.type) || 'secondary'"
+        >
           {{ accountStatus.text }}
         </Badge>
       </div>
@@ -141,7 +144,10 @@ const maskedEmail = computed(() => {
         <span class="text-sm text-gray-600">{{
           $t('page.profile.summary.securityLevel')
         }}</span>
-        <Badge :variant="badgeVariantForTag(securityLevel.type) || 'secondary'">
+        <Badge
+          appearance="dot"
+          :variant="badgeVariantForTag(securityLevel.type) || 'secondary'"
+        >
           {{ securityLevel.text }}
         </Badge>
       </div>

@@ -110,7 +110,10 @@ async function handleClearCache(row: OptionResult) {
         <Button type="button" @click="handleAdd"> 新建选项 </Button>
       </template>
       <template #enabled="{ row }">
-        <Badge :variant="row.enabled ? 'success' : 'destructive'">
+        <Badge
+          appearance="dot"
+          :variant="row.enabled ? 'success' : 'destructive'"
+        >
           {{ row.enabled ? '启用' : '禁用' }}
         </Badge>
       </template>
