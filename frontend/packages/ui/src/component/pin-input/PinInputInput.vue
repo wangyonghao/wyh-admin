@@ -1,31 +1,25 @@
 <script setup lang="ts">
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
-
 import type { PinInputInputProps } from 'reka-ui';
+import type { HTMLAttributes } from 'vue';
 
-import { computed } from 'vue';
-
-import { cn } from '../../../../lib/cn';
-
+import { reactiveOmit } from '@vueuse/core';
 import { PinInputInput, useForwardProps } from 'reka-ui';
 
-const props = defineProps<PinInputInputProps & { class?: any }>();
+import { cn } from '../../lib/cn';
 
-const delegatedProps = computed(() => {
-  const { class: _, ...delegated } = props;
-  return delegated;
-});
+const props = defineProps<PinInputInputProps & { class?: HTMLAttributes['class'] }>();
 
+const delegatedProps = reactiveOmit(props, 'class');
 const forwardedProps = useForwardProps(delegatedProps);
 </script>
 
 <template>
   <PinInputInput
+    data-slot="pin-input-slot"
     v-bind="forwardedProps"
     :class="
       cn(
-        'border-input bg-background relative flex h-10 w-8 items-center justify-center border-y border-r text-center text-sm transition-all first:rounded-l-md first:border-l last:rounded-r-md focus:relative focus:z-10 focus:ring-2 focus:outline-hidden md:w-10',
+        'relative flex h-9 w-9 items-center justify-center border-y border-r border-input text-center text-sm shadow-xs transition-all outline-none first:rounded-l-md first:border-l last:rounded-r-md focus:z-10 focus:border-ring focus:ring-3 focus:ring-ring/50 focus:aria-invalid:border-destructive focus:aria-invalid:ring-destructive/20 aria-invalid:border-destructive dark:bg-input/30 dark:focus:aria-invalid:ring-destructive/40',
         props.class,
       )
     "

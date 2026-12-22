@@ -11,7 +11,7 @@ import { cn } from '../../lib/cn';
 import {
   ScrollArea,
   ScrollBar,
-} from '../../component/shadcn-vue/ui/scroll-area';
+} from '../../component/scroll-area';
 
 interface Props {
   class?: ClassType;

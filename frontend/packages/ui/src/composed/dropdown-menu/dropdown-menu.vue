@@ -14,7 +14,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '../../component/shadcn-vue/ui/dropdown-menu';
+} from '../../component/dropdown-menu';
 
 defineOptions({ name: 'DropdownMenu' });
 const props = withDefaults(defineProps<DropdownMenuProps>(), {});

@@ -1,16 +1,21 @@
 <script setup lang="ts">
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
-
 import type { AvatarFallbackProps } from 'reka-ui';
-
+import type { HTMLAttributes } from 'vue';
+import { reactiveOmit } from '@vueuse/core';
+import { cn } from '../../lib/cn';
 import { AvatarFallback } from 'reka-ui';
 
-const props = defineProps<AvatarFallbackProps>();
+const props = defineProps<AvatarFallbackProps & { class?: HTMLAttributes['class'] }>();
+
+const delegatedProps = reactiveOmit(props, 'class');
 </script>
 
 <template>
-  <AvatarFallback v-bind="props">
-    <slot></slot>
+  <AvatarFallback
+    data-slot="avatar-fallback"
+    v-bind="delegatedProps"
+    :class="cn('bg-muted flex size-full items-center justify-center rounded-full', props.class)"
+  >
+    <slot />
   </AvatarFallback>
 </template>

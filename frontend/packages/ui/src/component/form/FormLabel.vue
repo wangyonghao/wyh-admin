@@ -1,21 +1,22 @@
 <script lang="ts" setup>
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
-
 import type { LabelProps } from 'reka-ui';
-
-import { cn } from '../../../../lib/cn';
-
+import type { HTMLAttributes } from 'vue';
+import { cn } from '../../lib/cn';
 import { Label } from '../label';
 import { useFormField } from './useFormField';
 
-const props = defineProps<LabelProps & { class?: any }>();
+const props = defineProps<LabelProps & { class?: HTMLAttributes['class'] }>();
 
-const { formItemId } = useFormField();
+const { error, formItemId } = useFormField();
 </script>
 
 <template>
-  <Label :class="cn(props.class)" :for="formItemId">
-    <slot></slot>
+  <Label
+    data-slot="form-label"
+    :data-error="!!error"
+    :class="cn('data-[error=true]:text-destructive', props.class)"
+    :for="formItemId"
+  >
+    <slot />
   </Label>
 </template>

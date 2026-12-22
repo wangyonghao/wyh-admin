@@ -1,12 +1,5 @@
 <script setup lang="ts">
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
-
-import type {
-  DropdownMenuRadioGroupEmits,
-  DropdownMenuRadioGroupProps,
-} from 'reka-ui';
-
+import type { DropdownMenuRadioGroupEmits, DropdownMenuRadioGroupProps } from 'reka-ui';
 import { DropdownMenuRadioGroup, useForwardPropsEmits } from 'reka-ui';
 
 const props = defineProps<DropdownMenuRadioGroupProps>();
@@ -16,7 +9,7 @@ const forwarded = useForwardPropsEmits(props, emits);
 </script>
 
 <template>
-  <DropdownMenuRadioGroup v-bind="forwarded">
-    <slot></slot>
+  <DropdownMenuRadioGroup data-slot="dropdown-menu-radio-group" v-bind="forwarded">
+    <slot />
   </DropdownMenuRadioGroup>
 </template>

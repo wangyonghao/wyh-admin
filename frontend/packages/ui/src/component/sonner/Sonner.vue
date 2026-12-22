@@ -1,12 +1,10 @@
-<script setup lang="ts">
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
-
+<script lang="ts" setup>
 import type { ToasterProps } from 'vue-sonner';
 
-import { cn } from '../../../../lib/cn';
-
+import { CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon, XIcon } from 'lucide-vue-next';
 import { Toaster as Sonner } from 'vue-sonner';
+
+import { cn } from '../../lib/cn';
 
 import 'vue-sonner/style.css';
 
@@ -15,7 +13,6 @@ const props = defineProps<ToasterProps>();
 
 <template>
   <Sonner
-    v-bind="props"
     :class="cn('toaster group', props.class)"
     :style="{
       '--normal-bg': 'var(--color-popover)',
@@ -24,5 +21,27 @@ const props = defineProps<ToasterProps>();
       '--border-radius': 'var(--radius)',
       ...props.style,
     }"
-  />
+    v-bind="props"
+  >
+    <template #success-icon>
+      <CircleCheckIcon class="size-4" />
+    </template>
+    <template #info-icon>
+      <InfoIcon class="size-4" />
+    </template>
+    <template #warning-icon>
+      <TriangleAlertIcon class="size-4" />
+    </template>
+    <template #error-icon>
+      <OctagonXIcon class="size-4" />
+    </template>
+    <template #loading-icon>
+      <div>
+        <Loader2Icon class="size-4 animate-spin" />
+      </div>
+    </template>
+    <template #close-icon>
+      <XIcon class="size-4" />
+    </template>
+  </Sonner>
 </template>

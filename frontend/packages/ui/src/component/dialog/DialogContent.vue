@@ -8,7 +8,7 @@ import type { ClassType } from '@wyh/shared/types';
 
 import { computed, ref } from 'vue';
 
-import { cn } from '../../../../lib/cn';
+import { cn } from '../../lib/cn';
 
 import { X } from 'lucide-vue-next';
 import { DialogClose, DialogContent, useForwardPropsEmits } from 'reka-ui';
@@ -37,29 +37,16 @@ const props = withDefaults(
     showClose: true,
   },
 );
-const emits = defineEmits<
-  DialogContentEmits & { close: []; closed: []; opened: [] }
->();
+const emits = defineEmits<DialogContentEmits & { close: []; closed: []; opened: [] }>();
 
 const delegatedProps = computed(() => {
-  const {
-    class: _,
-    modal: _modal,
-    open: _open,
-    showClose: __,
-    animationType: ___,
-    ...delegated
-  } = props;
+  const { class: _, modal: _modal, open: _open, showClose: __, animationType: ___, ...delegated } = props;
 
   return delegated;
 });
 
 function isAppendToBody() {
-  return (
-    props.appendTo === 'body' ||
-    props.appendTo === document.body ||
-    !props.appendTo
-  );
+  return props.appendTo === 'body' || props.appendTo === document.body || !props.appendTo;
 }
 
 const position = computed(() => {
@@ -92,14 +79,14 @@ defineExpose({
         :style="{
           ...(zIndex ? { zIndex } : {}),
           position,
-          backdropFilter:
-            overlayBlur && overlayBlur > 0 ? `blur(${overlayBlur}px)` : 'none',
+          backdropFilter: overlayBlur && overlayBlur > 0 ? `blur(${overlayBlur}px)` : 'none',
         }"
         @click="() => emits('close')"
       />
     </Transition>
     <DialogContent
       ref="contentRef"
+      data-slot="dialog-content"
       :style="{ ...(zIndex ? { zIndex } : {}), position }"
       @animationend="onAnimationEnd"
       v-bind="forwarded"

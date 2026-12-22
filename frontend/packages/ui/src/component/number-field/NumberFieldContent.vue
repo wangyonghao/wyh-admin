@@ -1,11 +1,9 @@
 <script setup lang="ts">
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
-
-import { cn } from '../../../../lib/cn';
+import type { HTMLAttributes } from 'vue';
+import { cn } from '../../lib/cn';
 
 const props = defineProps<{
-  class?: any;
+  class?: HTMLAttributes['class'];
 }>();
 </script>
 
@@ -13,11 +11,11 @@ const props = defineProps<{
   <div
     :class="
       cn(
-        'relative [&>[data-slot=input]]:has-[[data-slot=decrement]]:pl-5 [&>[data-slot=input]]:has-[[data-slot=increment]]:pr-5',
+        'relative [&>[data-slot=input]]:has-[[data-slot=increment]]:pr-5 [&>[data-slot=input]]:has-[[data-slot=decrement]]:pl-5',
         props.class,
       )
     "
   >
-    <slot></slot>
+    <slot />
   </div>
 </template>

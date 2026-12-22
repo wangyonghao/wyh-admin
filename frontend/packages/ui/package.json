@@ -5,12 +5,12 @@
   "type": "module",
   "exports": {
     "./badge/variant": {
-      "types": "./src/component/shadcn-vue/ui/badge/variant.ts",
-      "default": "./src/component/shadcn-vue/ui/badge/variant.ts"
+      "types": "./src/component/badge/variant.ts",
+      "default": "./src/component/badge/variant.ts"
     },
     "./checkbox/group": {
-      "types": "./src/component/shadcn-vue/ui/checkbox/group.ts",
-      "default": "./src/component/shadcn-vue/ui/checkbox/group.ts"
+      "types": "./src/component/checkbox/group.ts",
+      "default": "./src/component/checkbox/group.ts"
     },
     "./lib/cn": {
       "types": "./src/lib/cn.ts",
@@ -45,8 +45,8 @@
       "default": "./src/upload/index.ts"
     },
     "./*": {
-      "types": "./src/component/shadcn-vue/ui/*/index.ts",
-      "default": "./src/component/shadcn-vue/ui/*/index.ts"
+      "types": "./src/component/*/index.ts",
+      "default": "./src/component/*/index.ts"
     }
   },
   "dependencies": {

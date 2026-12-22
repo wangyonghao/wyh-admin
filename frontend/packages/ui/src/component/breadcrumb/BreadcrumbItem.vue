@@ -1,20 +1,14 @@
 <script lang="ts" setup>
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
-
-import { cn } from '../../../../lib/cn';
+import type { HTMLAttributes } from 'vue';
+import { cn } from '../../lib/cn';
 
 const props = defineProps<{
-  class?: any;
+  class?: HTMLAttributes['class'];
 }>();
 </script>
 
 <template>
-  <li
-    :class="
-      cn('hover:text-foreground inline-flex items-center gap-1.5', props.class)
-    "
-  >
-    <slot></slot>
+  <li data-slot="breadcrumb-item" :class="cn('inline-flex items-center gap-1.5', props.class)">
+    <slot />
   </li>
 </template>

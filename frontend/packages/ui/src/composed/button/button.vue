@@ -11,7 +11,7 @@ import { cn } from '../../lib/cn';
 
 import { Primitive } from 'reka-ui';
 
-import { buttonVariants } from '../../component/shadcn-vue/ui/button';
+import { buttonVariants } from '../../component/button';
 
 const props = withDefaults(defineProps<VbenButtonProps>(), {
   as: 'button',

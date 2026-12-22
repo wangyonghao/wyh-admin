@@ -1,38 +1,40 @@
 <script setup lang="ts">
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
-
 import type { PaginationPrevProps } from 'reka-ui';
+import type { HTMLAttributes } from 'vue';
 
-import { computed } from 'vue';
+import type { ButtonVariants } from '../button';
 
-import { cn } from '../../../../lib/cn';
+import { ChevronLeftIcon } from 'lucide-vue-next';
+import { reactiveOmit } from '@vueuse/core';
+import { PaginationPrev, useForwardProps } from 'reka-ui';
 
-import { ChevronLeft } from 'lucide-vue-next';
-import { PaginationPrev } from 'reka-ui';
-
-import { Button } from '../button';
+import { cn } from '../../lib/cn';
+import { buttonVariants } from '../button';
 
 const props = withDefaults(
-  defineProps<PaginationPrevProps & { class?: any }>(),
+  defineProps<
+    PaginationPrevProps & {
+      class?: HTMLAttributes['class'];
+      size?: ButtonVariants['size'];
+    }
+  >(),
   {
-    asChild: true,
+    size: 'default',
   },
 );
 
-const delegatedProps = computed(() => {
-  const { class: _, ...delegated } = props;
-
-  return delegated;
-});
+const delegatedProps = reactiveOmit(props, 'class', 'size');
+const forwarded = useForwardProps(delegatedProps);
 </script>
 
 <template>
-  <PaginationPrev v-bind="delegatedProps">
-    <Button :class="cn('size-8 p-0', props.class)" variant="outline">
-      <slot>
-        <ChevronLeft class="size-4" />
-      </slot>
-    </Button>
+  <PaginationPrev
+    data-slot="pagination-previous"
+    :class="cn(buttonVariants({ variant: 'ghost', size }), 'gap-1 px-2.5', props.class)"
+    v-bind="forwarded"
+  >
+    <slot>
+      <ChevronLeftIcon />
+    </slot>
   </PaginationPrev>
 </template>

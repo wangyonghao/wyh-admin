@@ -4,10 +4,10 @@
   "compilerOptions": {
     "paths": {
       "#/ui/badge/variant": [
-        "../../packages/ui/src/component/shadcn-vue/ui/badge/variant.ts"
+        "../../packages/ui/src/component/badge/variant.ts"
       ],
       "#/ui/checkbox/group": [
-        "../../packages/ui/src/component/shadcn-vue/ui/checkbox/group.ts"
+        "../../packages/ui/src/component/checkbox/group.ts"
       ],
       "#/ui/lib/cn": [
         "../../packages/ui/src/lib/cn.ts"
@@ -46,7 +46,7 @@
         "../../packages/ui-patterns/src/*"
       ],
       "#/ui/*": [
-        "../../packages/ui/src/component/shadcn-vue/ui/*"
+        "../../packages/ui/src/component/*"
       ],
       "#/*": [
         "./src/*"
@@ -55,10 +55,10 @@
         "../../packages/ui-patterns/src/*"
       ],
       "@wyh/ui/badge/variant": [
-        "../../packages/ui/src/component/shadcn-vue/ui/badge/variant.ts"
+        "../../packages/ui/src/component/badge/variant.ts"
       ],
       "@wyh/ui/checkbox/group": [
-        "../../packages/ui/src/component/shadcn-vue/ui/checkbox/group.ts"
+        "../../packages/ui/src/component/checkbox/group.ts"
       ],
       "@wyh/ui/lib/cn": [
         "../../packages/ui/src/lib/cn.ts"
@@ -91,7 +91,7 @@
         "../../packages/ui/src/upload/index.ts"
       ],
       "@wyh/ui/*": [
-        "../../packages/ui/src/component/shadcn-vue/ui/*"
+        "../../packages/ui/src/component/*"
       ],
       "@vben/tailwind-config/theme": [
         "./src/styles/theme.css"

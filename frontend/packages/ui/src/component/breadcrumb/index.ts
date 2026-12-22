@@ -1,6 +1,3 @@
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
-
 export { default as Breadcrumb } from './Breadcrumb.vue';
 export { default as BreadcrumbEllipsis } from './BreadcrumbEllipsis.vue';
 export { default as BreadcrumbItem } from './BreadcrumbItem.vue';

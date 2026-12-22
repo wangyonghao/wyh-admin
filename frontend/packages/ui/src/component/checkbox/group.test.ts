@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  isValueChecked,
-  normalizeCheckOptions,
-  toggleCheckedValue,
-} from './group';
+import { isValueChecked, normalizeCheckOptions, toggleCheckedValue } from './group';
 
 describe('checkbox group values', () => {
   it('treats null as unchecked and keeps an empty array when the last item is cleared', () => {

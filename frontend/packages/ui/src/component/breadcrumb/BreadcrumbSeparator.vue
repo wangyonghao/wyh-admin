@@ -1,21 +1,19 @@
 <script lang="ts" setup>
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
-
-import { cn } from '../../../../lib/cn';
-
+import type { HTMLAttributes } from 'vue';
 import { ChevronRight } from 'lucide-vue-next';
+import { cn } from '../../lib/cn';
 
 const props = defineProps<{
-  class?: any;
+  class?: HTMLAttributes['class'];
 }>();
 </script>
 
 <template>
   <li
-    :class="cn('[&>svg]:size-3.5', props.class)"
-    aria-hidden="true"
+    data-slot="breadcrumb-separator"
     role="presentation"
+    aria-hidden="true"
+    :class="cn('[&>svg]:size-3.5', props.class)"
   >
     <slot>
       <ChevronRight />

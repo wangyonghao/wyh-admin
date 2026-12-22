@@ -1,31 +1,21 @@
-<script lang="ts" setup>
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
-
+<script setup lang="ts">
 import type { AlertDialogDescriptionProps } from 'reka-ui';
+import type { HTMLAttributes } from 'vue';
+import { reactiveOmit } from '@vueuse/core';
+import { cn } from '../../lib/cn';
+import { AlertDialogDescription } from 'reka-ui';
 
-import { computed } from 'vue';
+const props = defineProps<AlertDialogDescriptionProps & { class?: HTMLAttributes['class'] }>();
 
-import { cn } from '../../../../lib/cn';
-
-import { AlertDialogDescription, useForwardProps } from 'reka-ui';
-
-const props = defineProps<AlertDialogDescriptionProps & { class?: any }>();
-
-const delegatedProps = computed(() => {
-  const { class: _, ...delegated } = props;
-
-  return delegated;
-});
-
-const forwardedProps = useForwardProps(delegatedProps);
+const delegatedProps = reactiveOmit(props, 'class');
 </script>
 
 <template>
   <AlertDialogDescription
-    v-bind="forwardedProps"
+    data-slot="alert-dialog-description"
+    v-bind="delegatedProps"
     :class="cn('text-muted-foreground text-sm', props.class)"
   >
-    <slot></slot>
+    <slot />
   </AlertDialogDescription>
 </template>

@@ -1,16 +1,14 @@
 <script setup lang="ts">
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
-
-import { cn } from '../../../../lib/cn';
+import type { HTMLAttributes } from 'vue';
+import { cn } from '../../lib/cn';
 
 const props = defineProps<{
-  class?: any;
+  class?: HTMLAttributes['class'];
 }>();
 </script>
 
 <template>
-  <div :class="cn('p-6 pt-0', props.class)">
-    <slot></slot>
+  <div data-slot="card-content" :class="cn('px-6', props.class)">
+    <slot />
   </div>
 </template>

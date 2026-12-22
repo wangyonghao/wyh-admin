@@ -1,14 +1,14 @@
 <script setup lang="ts">
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
+import type { HTMLAttributes } from 'vue';
+import { cn } from '../../lib/cn';
 
-import { cn } from '../../../../lib/cn';
+interface SkeletonProps {
+  class?: HTMLAttributes['class'];
+}
 
-const props = defineProps<{
-  class?: any;
-}>();
+const props = defineProps<SkeletonProps>();
 </script>
 
 <template>
-  <div :class="cn('bg-muted animate-pulse rounded-md', props.class)" />
+  <div data-slot="skeleton" :class="cn('animate-pulse rounded-md bg-primary/10', props.class)" />
 </template>

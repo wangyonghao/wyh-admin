@@ -5,12 +5,12 @@ import { computed, ref, useAttrs } from 'vue';
 
 import { IconifyIcon } from '@wyh/icons';
 
-import { Button } from '../component/shadcn-vue/ui/button';
+import { Button } from '../component/button';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from '../component/shadcn-vue/ui/popover';
+} from '../component/popover';
 
 import {
   applyTime,

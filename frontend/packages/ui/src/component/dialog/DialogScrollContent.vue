@@ -6,21 +6,12 @@ import type { DialogContentEmits, DialogContentProps } from 'reka-ui';
 
 import { computed } from 'vue';
 
-import { cn } from '../../../../lib/cn';
-
 import { X } from 'lucide-vue-next';
-import {
-  DialogClose,
-  DialogContent,
-  DialogOverlay,
-  DialogPortal,
-  useForwardPropsEmits,
-} from 'reka-ui';
 
-const props = withDefaults(
-  defineProps<DialogContentProps & { class?: any; zIndex?: number }>(),
-  { zIndex: 1000 },
-);
+import { cn } from '../../lib/cn';
+import { DialogClose, DialogContent, DialogOverlay, DialogPortal, useForwardPropsEmits } from 'reka-ui';
+
+const props = withDefaults(defineProps<DialogContentProps & { class?: any; zIndex?: number }>(), { zIndex: 1000 });
 const emits = defineEmits<DialogContentEmits>();
 
 const delegatedProps = computed(() => {
@@ -51,10 +42,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
           (event) => {
             const originalEvent = event.detail.originalEvent;
             const target = originalEvent.target as HTMLElement;
-            if (
-              originalEvent.offsetX > target.clientWidth ||
-              originalEvent.offsetY > target.clientHeight
-            ) {
+            if (originalEvent.offsetX > target.clientWidth || originalEvent.offsetY > target.clientHeight) {
               event.preventDefault();
             }
           }
@@ -62,9 +50,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
       >
         <slot></slot>
 
-        <DialogClose
-          class="hover:bg-secondary absolute top-4 right-4 rounded-md p-0.5 transition-colors"
-        >
+        <DialogClose class="hover:bg-secondary absolute top-4 right-4 rounded-md p-0.5 transition-colors">
           <X class="h-4 w-4" />
           <span class="sr-only">Close</span>
         </DialogClose>

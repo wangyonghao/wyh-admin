@@ -1,6 +1,3 @@
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
-
 export { default as DropdownMenu } from './DropdownMenu.vue';
 
 export { default as DropdownMenuCheckboxItem } from './DropdownMenuCheckboxItem.vue';

@@ -1,14 +1,12 @@
 <script setup lang="ts">
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
+import type { HTMLAttributes } from 'vue';
+import { cn } from '../../lib/cn';
 
-import { cn } from '../../../../lib/cn';
-
-const props = defineProps<{ class?: any }>();
+const props = defineProps<{ class?: HTMLAttributes['class'] }>();
 </script>
 
 <template>
-  <div :class="cn('flex flex-col text-center sm:text-left', props.class)">
-    <slot></slot>
+  <div data-slot="sheet-header" :class="cn('flex flex-col gap-1.5 p-4', props.class)">
+    <slot />
   </div>
 </template>

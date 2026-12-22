@@ -1,24 +1,21 @@
 <script lang="ts" setup>
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
-
 import type { PrimitiveProps } from 'reka-ui';
-
-import { cn } from '../../../../lib/cn';
-
+import type { HTMLAttributes } from 'vue';
+import { cn } from '../../lib/cn';
 import { Primitive } from 'reka-ui';
 
-const props = withDefaults(defineProps<PrimitiveProps & { class?: any }>(), {
+const props = withDefaults(defineProps<PrimitiveProps & { class?: HTMLAttributes['class'] }>(), {
   as: 'a',
 });
 </script>
 
 <template>
   <Primitive
+    data-slot="breadcrumb-link"
     :as="as"
     :as-child="asChild"
     :class="cn('hover:text-foreground transition-colors', props.class)"
   >
-    <slot></slot>
+    <slot />
   </Primitive>
 </template>

@@ -12,7 +12,7 @@ import {
   Tabs,
   TabsContent,
   TabsList,
-} from '../../component/shadcn-vue/ui/tabs';
+} from '../../component/tabs';
 import TabsIndicator from './tabs-indicator.vue';
 
 interface Props {

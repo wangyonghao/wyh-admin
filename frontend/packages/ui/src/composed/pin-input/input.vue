@@ -10,7 +10,7 @@ import {
   PinInput,
   PinInputGroup,
   PinInputInput,
-} from '../../component/shadcn-vue/ui/pin-input';
+} from '../../component/pin-input';
 import { VbenButton } from '../button';
 
 defineOptions({

@@ -1,28 +1,17 @@
 <script setup lang="ts">
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
-
 import type { PrimitiveProps } from 'reka-ui';
-
-import { computed } from 'vue';
-
-import { cn } from '../../../../lib/cn';
-
+import type { HTMLAttributes } from 'vue';
+import { reactiveOmit } from '@vueuse/core';
+import { cn } from '../../lib/cn';
 import { Primitive, useForwardProps } from 'reka-ui';
 
-const props = defineProps<PrimitiveProps & { class?: any }>();
-const delegatedProps = computed(() => {
-  const { class: _, ...delegated } = props;
-  return delegated;
-});
+const props = defineProps<PrimitiveProps & { class?: HTMLAttributes['class'] }>();
+const delegatedProps = reactiveOmit(props, 'class');
 const forwardedProps = useForwardProps(delegatedProps);
 </script>
 
 <template>
-  <Primitive
-    v-bind="forwardedProps"
-    :class="cn('flex items-center', props.class)"
-  >
-    <slot></slot>
+  <Primitive data-slot="pin-input-group" v-bind="forwardedProps" :class="cn('flex items-center', props.class)">
+    <slot />
   </Primitive>
 </template>

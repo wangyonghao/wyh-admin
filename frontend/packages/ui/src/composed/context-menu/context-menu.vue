@@ -23,7 +23,7 @@ import {
   ContextMenuSeparator,
   ContextMenuShortcut,
   ContextMenuTrigger,
-} from '../../component/shadcn-vue/ui/context-menu';
+} from '../../component/context-menu';
 
 const props = defineProps<
   ContextMenuRootProps & {

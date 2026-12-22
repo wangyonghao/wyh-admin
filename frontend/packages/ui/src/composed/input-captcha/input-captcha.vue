@@ -4,7 +4,7 @@
 
 import { onBeforeUnmount, ref, watch } from 'vue';
 
-import { Input as VbenInput } from '../../component/shadcn-vue/ui/input';
+import { Input as VbenInput } from '../../component/input';
 
 interface Props {
   captcha?: string;

@@ -1,23 +1,20 @@
 <script lang="ts" setup>
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
-
-import { provide, useId } from 'vue';
-
-import { cn } from '../../../../lib/cn';
-
+import type { HTMLAttributes } from 'vue';
+import { cn } from '../../lib/cn';
+import { useId } from 'reka-ui';
+import { provide } from 'vue';
 import { FORM_ITEM_INJECTION_KEY } from './injectionKeys';
 
 const props = defineProps<{
-  class?: any;
+  class?: HTMLAttributes['class'];
 }>();
 
-const id = useId() as string;
+const id = useId();
 provide(FORM_ITEM_INJECTION_KEY, id);
 </script>
 
 <template>
-  <div :class="cn(props.class)">
-    <slot></slot>
+  <div data-slot="form-item" :class="cn('grid gap-2', props.class)">
+    <slot />
   </div>
 </template>

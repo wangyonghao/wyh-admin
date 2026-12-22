@@ -13,7 +13,7 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from '../../component/shadcn-vue/ui/tooltip';
+} from '../../component/tooltip';
 
 interface Props {
   contentClass?: ClassType;

@@ -1,47 +1,23 @@
 <script setup lang="ts">
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
-
 import type { ScrollAreaRootProps } from 'reka-ui';
-
-import { computed } from 'vue';
-
-import { cn } from '../../../../lib/cn';
-
+import type { HTMLAttributes } from 'vue';
+import { reactiveOmit } from '@vueuse/core';
+import { cn } from '../../lib/cn';
 import { ScrollAreaCorner, ScrollAreaRoot, ScrollAreaViewport } from 'reka-ui';
-
 import ScrollBar from './ScrollBar.vue';
 
-const props = withDefaults(
-  defineProps<
-    ScrollAreaRootProps & {
-      class?: any;
-      onScroll?: (event: Event) => void;
-      viewportProps?: { onScroll: (event: Event) => void };
-    }
-  >(),
-  {
-    onScroll: () => {},
-  },
-);
+const props = defineProps<ScrollAreaRootProps & { class?: HTMLAttributes['class'] }>();
 
-const delegatedProps = computed(() => {
-  const { class: _, ...delegated } = props;
-  return delegated;
-});
+const delegatedProps = reactiveOmit(props, 'class');
 </script>
 
 <template>
-  <ScrollAreaRoot
-    v-bind="delegatedProps"
-    :class="cn('relative overflow-hidden', props.class)"
-  >
+  <ScrollAreaRoot data-slot="scroll-area" v-bind="delegatedProps" :class="cn('relative', props.class)">
     <ScrollAreaViewport
-      as-child
-      class="h-full w-full rounded-[inherit] focus:outline-hidden"
-      @scroll="onScroll"
+      data-slot="scroll-area-viewport"
+      class="focus-visible:ring-ring/50 size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-3 focus-visible:outline-1"
     >
-      <slot></slot>
+      <slot />
     </ScrollAreaViewport>
     <ScrollBar />
     <ScrollAreaCorner />

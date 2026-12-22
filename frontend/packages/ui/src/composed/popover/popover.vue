@@ -18,7 +18,7 @@ import {
   PopoverContent,
   Popover as PopoverRoot,
   PopoverTrigger,
-} from '../../component/shadcn-vue/ui/popover';
+} from '../../component/popover';
 
 interface Props extends PopoverRootProps {
   class?: ClassType;

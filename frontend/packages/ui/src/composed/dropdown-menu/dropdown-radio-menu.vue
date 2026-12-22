@@ -10,7 +10,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '../../component/shadcn-vue/ui/dropdown-menu';
+} from '../../component/dropdown-menu';
 
 defineOptions({ name: 'DropdownRadioMenu' });
 withDefaults(defineProps<DropdownMenuProps>(), {});

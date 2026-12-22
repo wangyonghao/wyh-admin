@@ -8,11 +8,7 @@ export interface CheckOption {
 }
 
 export function isCheckScalar(value: unknown): value is CheckScalar {
-  return (
-    typeof value === 'string' ||
-    typeof value === 'number' ||
-    typeof value === 'boolean'
-  );
+  return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean';
 }
 
 export function normalizeCheckOptions(raw: unknown): CheckOption[] {
@@ -25,8 +21,7 @@ export function normalizeCheckOptions(raw: unknown): CheckOption[] {
     options.push({
       disabled: record.disabled === true,
       key: `${typeof record.value}:${String(record.value)}`,
-      label:
-        record.label == null ? String(record.value) : String(record.label),
+      label: record.label == null ? String(record.value) : String(record.label),
       value: record.value,
     });
   }

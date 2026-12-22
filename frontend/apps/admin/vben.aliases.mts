@@ -49,7 +49,7 @@ export function createTideUiAliases() {
     ]),
     {
       find: /^#\/ui(?=\/|$)/,
-      replacement: `${uiSrc}/component/shadcn-vue/ui`,
+      replacement: `${uiSrc}/component`,
     },
   ];
 }

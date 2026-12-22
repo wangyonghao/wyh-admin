@@ -8,7 +8,7 @@ import type { Component } from 'vue';
 import type {
   ButtonVariants,
   ButtonVariantSize,
-} from '../../component/shadcn-vue/ui/button';
+} from '../../component/button';
 
 export interface VbenButtonProps {
   /**

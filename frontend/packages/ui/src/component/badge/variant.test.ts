@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  badgeVariantForDictItem,
-  badgeVariantForTag,
-  dictTagColor,
-} from './variant';
+import { badgeVariantForDictItem, badgeVariantForTag, dictTagColor } from './variant';
 
 describe('dictionary tag colors', () => {
   it('maps the named naive tag colors onto badge variants', () => {
@@ -22,15 +18,9 @@ describe('dictionary tag colors', () => {
   it('reads color from dict extra and falls back when it is missing', () => {
     expect(dictTagColor({ extra: { color: 'success' } })).toBe('success');
     expect(dictTagColor({ extra: '{"color":"warning"}' })).toBe('warning');
-    expect(
-      dictTagColor({ tagType: 'error', extra: { color: 'success' } }),
-    ).toBe('error');
-    expect(badgeVariantForDictItem({ extra: { color: 'primary' } })).toBe(
-      'default',
-    );
+    expect(dictTagColor({ tagType: 'error', extra: { color: 'success' } })).toBe('error');
+    expect(badgeVariantForDictItem({ extra: { color: 'primary' } })).toBe('default');
     expect(badgeVariantForDictItem({ label: '无色' })).toBe('secondary');
-    expect(badgeVariantForDictItem({ extra: { color: 'purple' } })).toBe(
-      'purple',
-    );
+    expect(badgeVariantForDictItem({ extra: { color: 'purple' } })).toBe('purple');
   });
 });

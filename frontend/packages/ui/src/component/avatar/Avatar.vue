@@ -4,7 +4,7 @@
 
 import type { AvatarVariants } from './avatar';
 
-import { cn } from '../../../../lib/cn';
+import { cn } from '../../lib/cn';
 
 import { AvatarRoot } from 'reka-ui';
 

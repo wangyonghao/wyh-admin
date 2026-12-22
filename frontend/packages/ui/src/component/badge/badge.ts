@@ -19,10 +19,8 @@ export const badgeVariants = cva(
         secondary: 'bg-secondary text-secondary-foreground',
         destructive: 'bg-destructive/15 text-destructive',
         error: 'bg-destructive/15 text-destructive',
-        success:
-          'bg-success/15 text-[color-mix(in_hsl,hsl(var(--success))_42%,black)] dark:text-success',
-        warning:
-          'bg-warning/20 text-[color-mix(in_hsl,hsl(var(--warning))_38%,black)] dark:text-warning',
+        success: 'bg-success/15 text-[color-mix(in_hsl,hsl(var(--success))_42%,black)] dark:text-success',
+        warning: 'bg-warning/20 text-[color-mix(in_hsl,hsl(var(--warning))_38%,black)] dark:text-warning',
         info: 'bg-primary/10 text-primary',
         outline: 'border-border bg-background text-foreground',
         beta: 'border-dashed border-primary bg-transparent text-primary',
@@ -54,9 +52,7 @@ const DOT_CLASS: Record<string, string> = {
   warning: 'bg-warning',
 };
 
-export function badgeDotClass(
-  variant: BadgeVariants['variant'] | undefined,
-): string | null {
+export function badgeDotClass(variant: BadgeVariants['variant'] | undefined): string | null {
   if (!variant) return null;
   return DOT_CLASS[variant] ?? null;
 }

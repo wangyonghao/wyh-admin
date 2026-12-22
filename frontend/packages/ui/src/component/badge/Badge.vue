@@ -11,7 +11,7 @@ import { computed } from 'vue';
 
 import { Primitive } from 'reka-ui';
 
-import { cn } from '../../../../lib/cn';
+import { cn } from '../../lib/cn';
 
 import { badgeDotClass, badgeVariants } from './badge';
 
@@ -26,13 +26,12 @@ const props = withDefaults(defineProps<Props>(), {
   appearance: 'filled',
 });
 
-const dotClass = computed(() =>
-  props.appearance === 'dot' ? badgeDotClass(props.variant ?? 'default') : null,
-);
+const dotClass = computed(() => (props.appearance === 'dot' ? badgeDotClass(props.variant ?? 'default') : null));
 </script>
 
 <template>
   <Primitive
+    data-slot="badge"
     :as="as"
     :as-child="asChild"
     :class="
@@ -47,12 +46,7 @@ const dotClass = computed(() =>
   >
     <slot v-if="asChild"></slot>
     <template v-else>
-      <span
-        v-if="dotClass"
-        aria-hidden="true"
-        class="size-1.5 shrink-0 rounded-full"
-        :class="dotClass"
-      ></span>
+      <span v-if="dotClass" aria-hidden="true" class="size-1.5 shrink-0 rounded-full" :class="dotClass"></span>
       <slot></slot>
     </template>
   </Primitive>

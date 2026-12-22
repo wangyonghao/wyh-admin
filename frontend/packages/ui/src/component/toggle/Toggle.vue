@@ -1,50 +1,40 @@
 <script setup lang="ts">
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
-
 import type { ToggleEmits, ToggleProps } from 'reka-ui';
-
-import type { ToggleVariants } from './toggle';
-
-import { computed } from 'vue';
-
-import { cn } from '../../../../lib/cn';
-
+import type { HTMLAttributes } from 'vue';
+import type { ToggleVariants } from '.';
+import { reactiveOmit } from '@vueuse/core';
+import { cn } from '../../lib/cn';
 import { Toggle, useForwardPropsEmits } from 'reka-ui';
-
-import { toggleVariants } from './toggle';
+import { toggleVariants } from '.';
 
 const props = withDefaults(
   defineProps<
     ToggleProps & {
-      class?: any;
-      size?: ToggleVariants['size'];
+      class?: HTMLAttributes['class'];
       variant?: ToggleVariants['variant'];
+      size?: ToggleVariants['size'];
     }
   >(),
   {
-    disabled: false,
-    size: 'default',
     variant: 'default',
+    size: 'default',
+    disabled: false,
   },
 );
 
 const emits = defineEmits<ToggleEmits>();
 
-const delegatedProps = computed(() => {
-  const { class: _, size: _size, variant: _variant, ...delegated } = props;
-
-  return delegated;
-});
-
+const delegatedProps = reactiveOmit(props, 'class', 'size', 'variant');
 const forwarded = useForwardPropsEmits(delegatedProps, emits);
 </script>
 
 <template>
   <Toggle
+    v-slot="slotProps"
+    data-slot="toggle"
     v-bind="forwarded"
     :class="cn(toggleVariants({ variant, size }), props.class)"
   >
-    <slot></slot>
+    <slot v-bind="slotProps" />
   </Toggle>
 </template>

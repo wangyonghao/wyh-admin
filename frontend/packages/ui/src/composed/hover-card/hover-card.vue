@@ -18,7 +18,7 @@ import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
-} from '../../component/shadcn-vue/ui/hover-card';
+} from '../../component/hover-card';
 
 interface Props extends HoverCardRootProps {
   class?: ClassType;

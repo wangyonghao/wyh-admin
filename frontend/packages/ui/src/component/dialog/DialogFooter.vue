@@ -1,18 +1,25 @@
 <script setup lang="ts">
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
+import type { HTMLAttributes } from 'vue';
+import { cn } from '../../lib/cn';
+import { DialogClose } from 'reka-ui';
+import { Button } from '../button';
 
-import { cn } from '../../../../lib/cn';
-
-const props = defineProps<{ class?: any }>();
+const props = withDefaults(
+  defineProps<{
+    class?: HTMLAttributes['class'];
+    showCloseButton?: boolean;
+  }>(),
+  {
+    showCloseButton: false,
+  },
+);
 </script>
 
 <template>
-  <div
-    :class="
-      cn('flex flex-col-reverse flex-row justify-end gap-x-2', props.class)
-    "
-  >
-    <slot></slot>
+  <div data-slot="dialog-footer" :class="cn('flex flex-col-reverse gap-2 sm:flex-row sm:justify-end', props.class)">
+    <slot />
+    <DialogClose v-if="showCloseButton" as-child>
+      <Button variant="outline"> Close </Button>
+    </DialogClose>
   </div>
 </template>

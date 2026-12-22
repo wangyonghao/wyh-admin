@@ -1,24 +1,22 @@
 <script lang="ts" setup>
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
-
-import { cn } from '../../../../lib/cn';
-
+import type { HTMLAttributes } from 'vue';
 import { MoreHorizontal } from 'lucide-vue-next';
+import { cn } from '../../lib/cn';
 
 const props = defineProps<{
-  class?: any;
+  class?: HTMLAttributes['class'];
 }>();
 </script>
 
 <template>
   <span
-    :class="cn('flex h-9 w-9 items-center justify-center', props.class)"
-    aria-hidden="true"
+    data-slot="breadcrumb-ellipsis"
     role="presentation"
+    aria-hidden="true"
+    :class="cn('flex size-9 items-center justify-center', props.class)"
   >
     <slot>
-      <MoreHorizontal class="h-4 w-4" />
+      <MoreHorizontal class="size-4" />
     </slot>
     <span class="sr-only">More</span>
   </span>

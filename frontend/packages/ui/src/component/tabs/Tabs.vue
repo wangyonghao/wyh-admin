@@ -1,19 +1,19 @@
 <script setup lang="ts">
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
-
 import type { TabsRootEmits, TabsRootProps } from 'reka-ui';
-
+import type { HTMLAttributes } from 'vue';
+import { reactiveOmit } from '@vueuse/core';
+import { cn } from '../../lib/cn';
 import { TabsRoot, useForwardPropsEmits } from 'reka-ui';
 
-const props = defineProps<TabsRootProps>();
+const props = defineProps<TabsRootProps & { class?: HTMLAttributes['class'] }>();
 const emits = defineEmits<TabsRootEmits>();
 
-const forwarded = useForwardPropsEmits(props, emits);
+const delegatedProps = reactiveOmit(props, 'class');
+const forwarded = useForwardPropsEmits(delegatedProps, emits);
 </script>
 
 <template>
-  <TabsRoot v-bind="forwarded">
-    <slot></slot>
+  <TabsRoot v-slot="slotProps" data-slot="tabs" v-bind="forwarded" :class="cn('flex flex-col gap-2', props.class)">
+    <slot v-bind="slotProps" />
   </TabsRoot>
 </template>

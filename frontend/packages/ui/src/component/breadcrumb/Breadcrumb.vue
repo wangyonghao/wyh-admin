@@ -1,14 +1,13 @@
 <script lang="ts" setup>
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
+import type { HTMLAttributes } from 'vue';
 
 const props = defineProps<{
-  class?: any;
+  class?: HTMLAttributes['class'];
 }>();
 </script>
 
 <template>
-  <nav :class="props.class" aria-label="breadcrumb" role="navigation">
-    <slot></slot>
+  <nav aria-label="breadcrumb" data-slot="breadcrumb" :class="props.class">
+    <slot />
   </nav>
 </template>

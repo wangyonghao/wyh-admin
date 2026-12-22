@@ -1,16 +1,21 @@
 <script setup lang="ts">
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
-
 import type { AlertDialogCancelProps } from 'reka-ui';
-
+import type { HTMLAttributes } from 'vue';
+import { reactiveOmit } from '@vueuse/core';
+import { cn } from '../../lib/cn';
 import { AlertDialogCancel } from 'reka-ui';
+import { buttonVariants } from '../button';
 
-const props = defineProps<AlertDialogCancelProps>();
+const props = defineProps<AlertDialogCancelProps & { class?: HTMLAttributes['class'] }>();
+
+const delegatedProps = reactiveOmit(props, 'class');
 </script>
 
 <template>
-  <AlertDialogCancel v-bind="props">
-    <slot></slot>
+  <AlertDialogCancel
+    v-bind="delegatedProps"
+    :class="cn(buttonVariants({ variant: 'outline' }), 'mt-2 sm:mt-0', props.class)"
+  >
+    <slot />
   </AlertDialogCancel>
 </template>

@@ -1,33 +1,21 @@
 <script setup lang="ts">
-// Adapted from vue-vben-admin @vben-core/shadcn-ui (MIT).
-// Copyright (c) 2024-present, Vben.
-
 import type { AlertDialogTitleProps } from 'reka-ui';
+import type { HTMLAttributes } from 'vue';
+import { reactiveOmit } from '@vueuse/core';
+import { cn } from '../../lib/cn';
+import { AlertDialogTitle } from 'reka-ui';
 
-import { computed } from 'vue';
+const props = defineProps<AlertDialogTitleProps & { class?: HTMLAttributes['class'] }>();
 
-import { cn } from '../../../../lib/cn';
-
-import { AlertDialogTitle, useForwardProps } from 'reka-ui';
-
-const props = defineProps<AlertDialogTitleProps & { class?: any }>();
-
-const delegatedProps = computed(() => {
-  const { class: _, ...delegated } = props;
-
-  return delegated;
-});
-
-const forwardedProps = useForwardProps(delegatedProps);
+const delegatedProps = reactiveOmit(props, 'class');
 </script>
 
 <template>
   <AlertDialogTitle
-    v-bind="forwardedProps"
-    :class="
-      cn('text-lg leading-none font-semibold tracking-tight', props.class)
-    "
+    data-slot="alert-dialog-title"
+    v-bind="delegatedProps"
+    :class="cn('text-lg font-semibold', props.class)"
   >
-    <slot></slot>
+    <slot />
   </AlertDialogTitle>
 </template>

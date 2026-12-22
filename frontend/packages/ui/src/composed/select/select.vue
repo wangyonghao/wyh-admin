@@ -10,7 +10,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '../../component/shadcn-vue/ui/select';
+} from '../../component/select';
 
 interface Props {
   allowClear?: boolean;

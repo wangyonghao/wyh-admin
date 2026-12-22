@@ -13,13 +13,13 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from '../../component/shadcn-vue/ui/breadcrumb';
+} from '../../component/breadcrumb';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '../../component/shadcn-vue/ui/dropdown-menu';
+} from '../../component/dropdown-menu';
 import { VbenIcon } from '../icon';
 
 defineOptions({ name: 'Breadcrumb' });
