@@ -18,6 +18,9 @@ import { FilterInput } from '@wyh/ui-patterns/filter-input';
 import { toast } from '@wyh/ui-patterns/toast';
 import { ToolbarActions } from '@wyh/ui-patterns/toolbar-actions';
 
+import DemoCode from '../components/demo-code.vue';
+import { exampleCode } from '../example-code';
+
 defineOptions({ name: 'PatternsDemo' });
 
 const keyword = ref('');
@@ -44,6 +47,38 @@ async function askConfirm() {
   });
   confirmResult.value = ok ? '已确认' : '已取消';
 }
+
+const codes = {
+  filter: exampleCode(`
+import { FilterInput } from '@wyh/ui-patterns/filter-input';
+
+<FilterInput v-model="keyword" placeholder="筛选关键字" />
+`),
+  toolbar: exampleCode(`
+import { toast } from '@wyh/ui-patterns/toast';
+import { ToolbarActions } from '@wyh/ui-patterns/toolbar-actions';
+
+<ToolbarActions>
+  <Button type="button" @click="toast.success('已保存')">成功</Button>
+  <Button type="button" variant="secondary" @click="toast.info('已加入队列')">信息</Button>
+  <Button type="button" variant="outline" @click="toast.warning('名称重复')">警告</Button>
+  <Button type="button" variant="destructive" @click="toast.error('保存失败')">失败</Button>
+</ToolbarActions>
+`),
+  confirm: exampleCode(`
+import { ConfirmAction } from '@wyh/ui-patterns/confirm-action';
+
+const ok = await confirmRef.value?.ask({
+  cancelText: '取消',
+  confirmText: '删除',
+  description: '只更新本页状态，不会请求后台。',
+  title: '删除这条演示？',
+  tone: 'destructive',
+});
+
+<ConfirmAction ref="confirmRef" />
+`),
+};
 </script>
 
 <template>
@@ -66,6 +101,7 @@ async function askConfirm() {
         <p class="text-muted-foreground text-xs">
           当前值：{{ keyword === '' ? '（空字符串）' : keyword }}
         </p>
+        <DemoCode :code="codes.filter" />
       </section>
 
       <Separator />
@@ -103,6 +139,7 @@ async function askConfirm() {
             失败
           </Button>
         </ToolbarActions>
+        <DemoCode :code="codes.toolbar" />
       </section>
 
       <Separator />
@@ -124,6 +161,7 @@ async function askConfirm() {
           结果：{{ confirmResult }}
         </p>
         <ConfirmAction ref="confirmRef" />
+        <DemoCode :code="codes.confirm" />
       </section>
     </CardContent>
   </Card>

@@ -12,20 +12,9 @@
 /* Dark mode uses .dark class selector, not prefers-color-scheme */
 @custom-variant dark (&:is(.dark *));
 
-/* Explicitly pin Tailwind v4 dynamic spacing for classes like w-150/h-55. */
-@theme {
-  --spacing: 0.25rem;
-}
-
 @theme inline {
   /* Font */
   --font-sans: var(--font-family);
-
-  /* Border Radius */
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
 
   /* Box Shadow */
   --shadow-float:
@@ -230,6 +219,65 @@
   --color-yellow-text: hsl(var(--yellow-500));
   --color-yellow-text-active: hsl(var(--yellow-700));
   --color-yellow-text-hover: hsl(var(--yellow-600));
+
+  /* ===== Kumo semantic colors ===== */
+
+  --text-color-kumo-default: var(--kumo-text-default);
+  --text-color-kumo-inverse: var(--kumo-text-inverse);
+  --text-color-kumo-strong: var(--kumo-text-strong);
+  --text-color-kumo-subtle: var(--kumo-text-subtle);
+  --text-color-kumo-inactive: var(--kumo-text-inactive);
+  --text-color-kumo-placeholder: var(--kumo-text-placeholder);
+  --text-color-kumo-brand: var(--kumo-text-brand);
+  --text-color-kumo-link: var(--kumo-text-link);
+  --text-color-kumo-info: var(--kumo-text-info);
+  --text-color-kumo-success: var(--kumo-text-success);
+  --text-color-kumo-danger: var(--kumo-text-danger);
+  --text-color-kumo-warning: var(--kumo-text-warning);
+  --text-color-kumo-badge-orange-subtle: var(--kumo-text-badge-orange-subtle);
+  --text-color-kumo-badge-teal-subtle: var(--kumo-text-badge-teal-subtle);
+  --text-color-kumo-badge-neutral-subtle: var(--kumo-text-badge-neutral-subtle);
+  --text-color-kumo-badge-inverted: var(--kumo-text-badge-inverted);
+
+  --color-kumo-canvas: var(--kumo-canvas);
+  --color-kumo-elevated: var(--kumo-elevated);
+  --color-kumo-recessed: var(--kumo-recessed);
+  --color-kumo-base: var(--kumo-base);
+  --color-kumo-tint: var(--kumo-tint);
+  --color-kumo-contrast: var(--kumo-contrast);
+  --color-kumo-overlay: var(--kumo-overlay);
+  --color-kumo-control: var(--kumo-control);
+  --color-kumo-interact: var(--kumo-interact);
+  --color-kumo-fill: var(--kumo-fill);
+  --color-kumo-fill-hover: var(--kumo-fill-hover);
+  --color-kumo-brand: var(--kumo-brand);
+  --color-kumo-brand-hover: var(--kumo-brand-hover);
+  --color-kumo-line: var(--kumo-line);
+  --color-kumo-hairline: var(--kumo-hairline);
+  --color-kumo-focus: var(--kumo-focus);
+  --color-kumo-shadow-edge: var(--kumo-shadow-edge);
+  --color-kumo-shadow-drop: var(--kumo-shadow-drop);
+  --color-kumo-arrow-edge: var(--kumo-arrow-edge);
+  --color-kumo-arrow-stroke: var(--kumo-arrow-stroke);
+  --color-kumo-info-tint: var(--kumo-info-tint);
+  --color-kumo-info: var(--kumo-info);
+  --color-kumo-warning-tint: var(--kumo-warning-tint);
+  --color-kumo-warning: var(--kumo-warning);
+  --color-kumo-danger-tint: var(--kumo-danger-tint);
+  --color-kumo-danger: var(--kumo-danger);
+  --color-kumo-success-tint: var(--kumo-success-tint);
+  --color-kumo-success: var(--kumo-success);
+  --color-kumo-banner-info: var(--kumo-banner-info);
+  --color-kumo-banner-warning: var(--kumo-banner-warning);
+  --color-kumo-badge-secondary: var(--kumo-badge-secondary);
+  --color-kumo-badge-red: var(--kumo-badge-red);
+  --color-kumo-badge-green: var(--kumo-badge-green);
+  --color-kumo-badge-orange: var(--kumo-badge-orange);
+  --color-kumo-badge-purple: var(--kumo-badge-purple);
+  --color-kumo-badge-teal: var(--kumo-badge-teal);
+  --color-kumo-badge-blue: var(--kumo-badge-blue);
+  --color-kumo-badge-neutral: var(--kumo-badge-neutral);
+  --color-kumo-badge-inverted: var(--kumo-badge-inverted);
 }
 
 /* Keyframes */
@@ -293,23 +341,16 @@
   ::after,
   ::before {
     @apply border-border outline-ring/50;
-
-    box-sizing: border-box;
-    border-style: solid;
-    border-width: 0;
   }
 
   html {
     @apply text-foreground bg-background font-sans;
 
     scroll-behavior: smooth;
-    font-size: var(--font-size-base, 16px);
-    font-variation-settings: normal;
+    font-size: 14px;
     font-synthesis-weight: none;
-    line-height: 1.15;
     text-rendering: optimizelegibility;
     text-size-adjust: 100%;
-    -webkit-tap-highlight-color: transparent;
   }
 
   #app,
@@ -349,11 +390,6 @@
 
   html.dark::view-transition-new(root) {
     @apply z-1;
-  }
-
-  input::placeholder,
-  textarea::placeholder {
-    @apply opacity-100;
   }
 
   input[type='number']::-webkit-inner-spin-button,

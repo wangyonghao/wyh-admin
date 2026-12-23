@@ -40,6 +40,18 @@
       "types": "./src/tree/index.ts",
       "default": "./src/tree/index.ts"
     },
+    "./flow": {
+      "types": "./src/flow/index.ts",
+      "default": "./src/flow/index.ts"
+    },
+    "./layer-card": {
+      "types": "./src/layer-card/index.ts",
+      "default": "./src/layer-card/index.ts"
+    },
+    "./layer-dialog": {
+      "types": "./src/layer-dialog/index.ts",
+      "default": "./src/layer-dialog/index.ts"
+    },
     "./upload": {
       "types": "./src/upload/index.ts",
       "default": "./src/upload/index.ts"
@@ -56,6 +68,7 @@
     "@wyh/shared": "workspace:*",
     "class-variance-authority": "catalog:",
     "clsx": "catalog:",
+    "cn": "catalog:",
     "lucide-vue-next": "catalog:",
     "reka-ui": "catalog:",
     "tailwind-merge": "catalog:",

@@ -33,6 +33,9 @@ import { Skeleton } from '@wyh/ui/skeleton';
 import { Switch, type SwitchScalar } from '@wyh/ui/switch';
 import { Textarea } from '@wyh/ui/textarea';
 
+import DemoCode from '../components/demo-code.vue';
+import { exampleCode } from '../example-code';
+
 defineOptions({ name: 'AtomsDemo' });
 
 const name = ref('');
@@ -52,6 +55,88 @@ const buttonVariants = [
   'ghost',
   'link',
 ] as const;
+
+const codes = {
+  button: exampleCode(`
+import { Button } from '@wyh/ui/button';
+
+<Button>default</Button>
+<Button variant="secondary">secondary</Button>
+<Button variant="outline">outline</Button>
+<Button size="sm">小号</Button>
+<Button loading>提交中</Button>
+`),
+  input: exampleCode(`
+import { Input } from '@wyh/ui/input';
+import { Label } from '@wyh/ui/label';
+import { Textarea } from '@wyh/ui/textarea';
+
+<Label for="name">Input</Label>
+<Input id="name" v-model="name" placeholder="名称" />
+<Label for="note">Textarea</Label>
+<Textarea id="note" v-model="note" placeholder="备注" />
+`),
+  select: exampleCode(`
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@wyh/ui/select';
+
+<Select v-model="role">
+  <SelectTrigger class="w-56">
+    <SelectValue placeholder="选择角色" />
+  </SelectTrigger>
+  <SelectContent>
+    <SelectItem value="viewer">查看</SelectItem>
+    <SelectItem value="editor">编辑</SelectItem>
+    <SelectItem value="admin">管理</SelectItem>
+  </SelectContent>
+</Select>
+`),
+  choice: exampleCode(`
+import { Checkbox } from '@wyh/ui/checkbox';
+import { RadioGroup, RadioGroupItem } from '@wyh/ui/radio-group';
+import { Switch } from '@wyh/ui/switch';
+
+<Checkbox v-model="agreed" />
+<Switch v-model="enabled" />
+<Switch v-model="bit" :checked-value="1" :unchecked-value="0" />
+<RadioGroup v-model="tone">
+  <RadioGroupItem value="default" />
+  <RadioGroupItem value="quiet" />
+</RadioGroup>
+`),
+  badge: exampleCode(`
+import { Badge } from '@wyh/ui/badge';
+import { Skeleton } from '@wyh/ui/skeleton';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from '@wyh/ui/dialog';
+
+<Badge>default</Badge>
+<Badge variant="success" appearance="dot">Healthy</Badge>
+<Badge as-child variant="outline">
+  <a href="#badge-link">View changelog</a>
+</Badge>
+<Skeleton class="h-4 w-48" />
+<Dialog v-model:open="dialogOpen">
+  <DialogTrigger as-child>
+    <Button type="button" variant="outline">打开对话框</Button>
+  </DialogTrigger>
+  <DialogContent :open="dialogOpen">
+    <DialogTitle>原子对话框</DialogTitle>
+    <DialogDescription>确认 Dialog 能打开和关闭。</DialogDescription>
+  </DialogContent>
+</Dialog>
+`),
+};
 </script>
 
 <template>
@@ -87,6 +172,7 @@ const buttonVariants = [
             提交中
           </Button>
         </div>
+        <DemoCode :code="codes.button" />
       </section>
 
       <Separator />
@@ -111,6 +197,9 @@ const buttonVariants = [
             placeholder="备注"
           />
         </div>
+        <div class="sm:col-span-2">
+          <DemoCode :code="codes.input" />
+        </div>
       </section>
 
       <section class="flex flex-col gap-2">
@@ -134,6 +223,7 @@ const buttonVariants = [
         <p class="text-muted-foreground text-xs">
           当前值：{{ role }}
         </p>
+        <DemoCode :code="codes.select" />
       </section>
 
       <Separator />
@@ -171,6 +261,7 @@ const buttonVariants = [
             安静
           </label>
         </RadioGroup>
+        <DemoCode :code="codes.choice" />
       </section>
 
       <Separator />
@@ -286,6 +377,7 @@ const buttonVariants = [
             </DialogDescription>
           </DialogContent>
         </Dialog>
+        <DemoCode :code="codes.badge" />
       </section>
     </CardContent>
   </Card>
