@@ -9,8 +9,8 @@ import type {
 import { h } from 'vue';
 
 import {
+  Checkbox,
   VbenButton,
-  VbenCheckbox,
   VbenInputPassword,
   VbenPinInput,
   VbenSelect,
@@ -27,7 +27,7 @@ export const DEFAULT_FORM_COMMON_CONFIG: FormCommonConfig = {};
 export const COMPONENT_MAP: Record<BaseFormComponentType, Component> = {
   DefaultButton: h(VbenButton, { size: 'sm', variant: 'outline' }),
   PrimaryButton: h(VbenButton, { size: 'sm', variant: 'default' }),
-  VbenCheckbox,
+  Checkbox,
   VbenInput,
   VbenInputPassword,
   VbenPinInput,
@@ -37,7 +37,7 @@ export const COMPONENT_MAP: Record<BaseFormComponentType, Component> = {
 export const COMPONENT_BIND_EVENT_MAP: Partial<
   Record<BaseFormComponentType, string>
 > = {
-  VbenCheckbox: 'checked',
+  Checkbox: 'checked',
 };
 
 export function setupVbenForm<

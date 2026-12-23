@@ -20,7 +20,7 @@ export {
   VbenAvatar,
   VbenButton,
   VbenButtonGroup,
-  VbenCheckbox,
+  Checkbox,
   VbenCheckButtonGroup,
   VbenContextMenu,
   VbenCountToAnimator,

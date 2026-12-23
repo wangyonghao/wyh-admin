@@ -15,7 +15,7 @@ export type FormLayout = 'horizontal' | 'inline' | 'vertical';
 export type BaseFormComponentType =
   | 'DefaultButton'
   | 'PrimaryButton'
-  | 'VbenCheckbox'
+  | 'Checkbox'
   | 'VbenInput'
   | 'VbenInputPassword'
   | 'VbenPinInput'

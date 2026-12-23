@@ -116,7 +116,7 @@ frontend/packages/
 | `frontend/apps/admin` | `@wyh/admin` | 产品后台 |
 | `frontend/apps/design-system` | `@wyh/design-system` | 只演示 `ui` / `ui-patterns`，不放业务页 |
 | `frontend/apps/docs` | `@wyh/docs` | VitePress 文档站 |
-| `frontend/packages/ui` | `@wyh/ui` | shadcn/Reka 原子在 `src/component`，导出 `./*` → 该目录的 `index.ts`。项目自有控件留在 `src/`：`lib`、`composed`、`date-picker`、`switch`、`tree`、`upload`。纯展示组合通过 `#/ui/composed` 引入。原始布尔 Switch 是 `src/switch/switch-root.vue`，从 `#/ui/switch/switch-root` 引入 |
+| `frontend/packages/ui` | `@wyh/ui` | shadcn/Reka 原子在 `src/component`，导出 `./*` → 该目录的 `index.ts`。项目自有控件留在 `src/`：`lib`、`composed`、`checkbox`、`date-picker`、`switch`、`tree`、`upload`。Kumo Checkbox 从 `#/ui/composed` 引入。shadcn 原子仍走 `#/ui/checkbox`。纯展示组合通过 `#/ui/composed` 引入。原始布尔 Switch 是 `src/switch/switch-root.vue`，从 `#/ui/switch/switch-root` 引入 |
 | `frontend/packages/ui-patterns` | `@wyh/ui-patterns` | 页面组合：confirm、filter、toast、toolbar。只依赖 `@wyh/ui` |
 | `frontend/packages/ui` 的 `src/lib/cn.ts` | `@wyh/ui/lib/cn` | `cn` 的唯一实现 |
 | `frontend/packages/shared` | `@wyh/shared` | `./utils`、`./color`、`./cache`、`./constants`、`./types`、`./global-state`。原子包不得引用 `./global-state` |

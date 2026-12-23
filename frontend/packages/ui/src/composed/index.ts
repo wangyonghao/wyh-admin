@@ -5,7 +5,12 @@ export * from './avatar';
 export * from './back-top';
 export * from './breadcrumb';
 export * from './button';
-export * from './checkbox';
+export {
+  Checkbox,
+  CheckboxGroup,
+  CheckboxItem,
+  CheckboxLegend,
+} from '../checkbox';
 export * from './collapsible';
 export * from './context-menu';
 export * from './count-to-animator';

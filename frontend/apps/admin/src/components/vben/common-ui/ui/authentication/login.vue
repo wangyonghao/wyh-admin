@@ -12,8 +12,8 @@ import { $t } from '@vben/locales';
 
 import { useVbenForm } from '@wyh/form-ui';
 import {
+  Checkbox,
   VbenButton,
-  VbenCheckbox,
 } from '#/ui/composed';
 
 import Title from './auth-title.vue';
@@ -118,13 +118,13 @@ defineExpose({
       class="mb-6 flex justify-between"
     >
       <div class="flex-center">
-        <VbenCheckbox
+        <Checkbox
           v-if="showRememberMe"
           v-model="rememberMe"
           name="rememberMe"
         >
           {{ $t('authentication.rememberMe') }}
-        </VbenCheckbox>
+        </Checkbox>
       </div>
 
       <span
