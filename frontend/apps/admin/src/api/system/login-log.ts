@@ -12,7 +12,7 @@ export const loginLogApi = {
   },
   /** 导出登录日志 */
   exportLoginLog: (query: LoginLogQuery) => {
-    return download('/monitor/login-log/export', { params: query });
+    return download('/monitor/login-log/export', { params: query }, '登录日志.xlsx');
   },
 };
 

@@ -17,12 +17,12 @@ export const logApi = {
 
   /** 导出登录日志 */
   exportLoginLog: (query: LogQuery) => {
-    return download('/monitor/login-log/export', { params: query });
+    return download('/monitor/login-log/export', { params: query }, '登录日志.xlsx');
   },
 
   /** 导出操作日志 */
   exportOperationLog: (query: LogQuery) => {
-    return download('/system/log/export/operation', { params: query });
+    return download('/system/log/export/operation', { params: query }, '操作日志.xlsx');
   },
 };
 

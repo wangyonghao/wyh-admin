@@ -24,7 +24,7 @@ export const departmentApi = {
   },
   /** 导出部门 */
   export: (query: DepartmentQuery) => {
-    return download(`/system/department/export`, { params: query });
+    return download(`/system/department/export`, { params: query }, '部门.xlsx');
   },
   /** 查询部门字典树 */
   option: (query: { keyword: string | unknown }) => {

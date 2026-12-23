@@ -13,10 +13,32 @@ import { useUserStore } from '#/store/user';
 import { toast } from '#/ui-patterns/toast';
 import { BusinessError } from '#/utils/business-error';
 
-/** 与后端 `Result` 成功码一致。 */
-const SUCCESS_CODE = '200';
+type BlobRequestConfig = AxiosRequestConfig & { responseType: 'blob' };
 
-const http = axios.create({
+/** 拦截器已把 AxiosResponse 换成响应体；blob 请求返回 Blob。 */
+interface HttpClient {
+  get<T = unknown>(url: string, config: BlobRequestConfig): Promise<Blob>;
+  get<T = unknown>(url: string, config?: AxiosRequestConfig): Promise<T>;
+  delete<T = unknown>(url: string, config: BlobRequestConfig): Promise<Blob>;
+  delete<T = unknown>(url: string, config?: AxiosRequestConfig): Promise<T>;
+  post<T = unknown>(
+    url: string,
+    data?: unknown,
+    config?: AxiosRequestConfig,
+  ): Promise<T>;
+  put<T = unknown>(
+    url: string,
+    data?: unknown,
+    config?: AxiosRequestConfig,
+  ): Promise<T>;
+  patch<T = unknown>(
+    url: string,
+    data?: unknown,
+    config?: AxiosRequestConfig,
+  ): Promise<T>;
+}
+
+const request = axios.create({
   baseURL: import.meta.env.VITE_API_BASE || '/api',
   timeout: 30000,
 });
@@ -65,7 +87,7 @@ export async function handleUnauthorized() {
 }
 
 // ---------- 请求拦截 ----------
-http.interceptors.request.use(
+request.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
     const userStore = useUserStore();
     const token = userStore.token ?? '';
@@ -78,7 +100,7 @@ http.interceptors.request.use(
 );
 
 // ---------- 响应拦截 ----------
-http.interceptors.response.use(
+request.interceptors.response.use(
   (response: AxiosResponse) => {
     const body = response.data;
     // 非 JSON（文件下载等）直接放行
@@ -108,6 +130,8 @@ http.interceptors.response.use(
   },
 );
 
+const http: HttpClient = request as unknown as HttpClient;
+
 function showError(msg: string) {
   toast.error(msg, { duration: 5000 });
 }
@@ -130,9 +154,13 @@ export async function download(
   config: AxiosRequestConfig = {},
   fallbackName = 'download',
 ): Promise<void> {
-  const response = await http.get(url, { responseType: 'blob', ...config });
-  
-  const blob = response.data;
+  const blobConfig: BlobRequestConfig = { ...config, responseType: 'blob' };
+  const blob = await http.get(url, blobConfig);
+
+  if (!(blob instanceof Blob)) {
+    showError('下载失败：文件数据为空');
+    throw new Error('Empty blob');
+  }
 
   if (blob.type.includes('application/json')) {
     try {
@@ -144,14 +172,7 @@ export async function download(
     throw new Error('Empty blob');
   }
 
-  let fileName = fallbackName;
-  const disposition = response.headers['content-disposition'];
-  if (disposition) {
-    const match = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
-    if (match?.[1]) fileName = decodeURIComponent(match[1].replace(/['"]/g, ''));
-  }
-
-  saveBlob(blob, fileName);
+  saveBlob(blob, fallbackName);
 }
 
 export default http;

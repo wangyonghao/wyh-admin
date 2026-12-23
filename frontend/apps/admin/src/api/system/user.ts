@@ -29,11 +29,11 @@ export const userApi = {
   },
   /** 导出用户 */
   export: (query: UserQuery) => {
-    return download('/system/user/export', { params: query, });
+    return download('/system/user/export', { params: query }, '用户.xlsx');
   },
   /** 下载用户导入模板 */
   downloadTemplate: () => {
-    return download(`/system/user/import/template`);
+    return download(`/system/user/import/template`, {}, '用户导入模板.xlsx');
   },
   /** 解析用户导入数据 */
   parseImport: (data: FormData) => {

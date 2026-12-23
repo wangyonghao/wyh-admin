@@ -8,7 +8,7 @@ import http from '#/utils/request';
 export const userMessageApi = {
   /** 查询未读消息数量 */
   getUnreadCount: () => {
-    return http.get(`/user/message/unread`);
+    return http.get<MessageUnreadResult>(`/user/message/unread`);
   },
   /** 查询消息列表 */
   list: (query: MessagePageQuery) => {
@@ -34,7 +34,7 @@ export const userMessageApi = {
   },
   /** 查询未读公告数量 */
   getUnreadNoticeCount: () => {
-    return http.get(`/user/message/notice/unread`);
+    return http.get<NoticeUnreadCountResult>(`/user/message/notice/unread`);
   },
   /** 查询未读公告 ID 列表 */
   getUnreadNoticeIds: (method: string) => {
@@ -75,3 +75,14 @@ export interface MessageQuery {
 }
 
 export interface MessagePageQuery extends MessageQuery, PageQuery {}
+
+/** 未读消息数量 */
+export interface MessageUnreadResult {
+  total: number;
+  details?: Array<{ type?: number; count?: number }>;
+}
+
+/** 未读公告数量 */
+export interface NoticeUnreadCountResult {
+  total: number;
+}

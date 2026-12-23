@@ -18,7 +18,7 @@ export const smsLogApi = {
 
   /** 导出短信日志 */
   export: (query: SmsLogQuery) => {
-    return download(`/system/sms/log/export`, { params: query });
+    return download(`/system/sms/log/export`, { params: query }, '短信日志.xlsx');
   },
 };
 

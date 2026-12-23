@@ -44,7 +44,7 @@ export const openAppApi = {
   export: (params: OpenAppApi.AppQuery) => {
     return download('/open/app/export', {
       params,
-    });
+    }, '应用列表.xlsx');
   },
   /**
    * 查看密钥

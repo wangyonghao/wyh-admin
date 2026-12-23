@@ -40,11 +40,6 @@ function text(value: unknown) {
   return value == null ? '' : String(value);
 }
 
-/** 拦截器已把 AxiosResponse 换成响应体，这里只收窄类型。 */
-function body<T>(value: unknown): T {
-  return value as T;
-}
-
 function column(raw: MatrixPackage): MatrixPackage {
   return {
     ...raw,
@@ -56,7 +51,7 @@ function column(raw: MatrixPackage): MatrixPackage {
 
 export const packageCatalogApi = {
   async matrix() {
-    const data = body<PackageMatrix>(await http.get('/tenant/package/matrix'));
+    const data = await http.get<PackageMatrix>('/tenant/package/matrix');
     return {
       menus: (data.menus ?? []).map((menu) => ({
         ...menu,
@@ -68,7 +63,7 @@ export const packageCatalogApi = {
     };
   },
   async saveMenus(id: string, version: number, menuIds: string[]) {
-    const data = body<PackageMenusResult>(await http.put(`/tenant/package/${id}/menus`, { menuIds, version }));
+    const data = await http.put<PackageMenusResult>(`/tenant/package/${id}/menus`, { menuIds, version });
     return { ...data, id: text(data.id), menuIds: (data.menuIds ?? []).map(text) };
   },
   publish(id: string, version: number) {
@@ -84,10 +79,10 @@ export const packageCatalogApi = {
     return http.post(`/tenant/package/${id}/relist`, { menuIds: [], version });
   },
   async copy(id: string, name: string, kind?: PackageKind) {
-    return column(body<MatrixPackage>(await http.post(`/tenant/package/${id}/copy`, { kind, name })));
+    return column(await http.post<MatrixPackage>(`/tenant/package/${id}/copy`, { kind, name }));
   },
   async create(name: string, kind: PackageKind) {
-    return column(body<MatrixPackage>(await http.post('/tenant/package/catalog', { kind, name })));
+    return column(await http.post<MatrixPackage>('/tenant/package/catalog', { kind, name }));
   },
   rename(id: string, version: number, name: string) {
     return http.patch(`/tenant/package/${id}/name`, { name, version });
